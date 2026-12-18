@@ -149,7 +149,7 @@ CLASS /CCBJI/CL_ARCS_RECON IMPLEMENTATION.
         IF <ac>-cnt <> <ad>-cnt. lv_cnt_diff += 1.
           IF lv_cnt_diff <= 20. io_out->write( |Row count differs { <ac>-key }: classic { <ac>-cnt } / CDS { <ad>-cnt }| ). ENDIF.
         ENDIF.
-        IF abs( <ac>-amt - <ad>-amt ) > '0.005'. lv_amt_diff += 1.
+        IF abs( <ac>-amt - <ad>-amt ) > CONV decfloat34( '0.005' ). lv_amt_diff += 1.
           IF lv_amt_diff <= 20. io_out->write( |Amount differs { <ac>-key }: classic { <ac>-amt } / CDS { <ad>-amt }| ). ENDIF.
         ENDIF.
       ENDIF.
