@@ -1,14 +1,14 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'AR Stats - L1 open items with SA netting'
 @Metadata.ignorePropagatedAnnotations: true
-define view entity ZI_ARCS_OpenItemKeys
-  as select from ZI_ARCS_OpenItemRaw as Item
-    left outer join ZI_ARCS_SaNet     as SaNet
+define view entity /CCBJI/I_ARCS_OpenItemKeys
+  as select from /CCBJI/I_ARCS_OpenItemRaw as Item
+    left outer join /CCBJI/I_ARCS_SaNet     as SaNet
       on  SaNet.CompanyCode         = Item.CompanyCode
       and SaNet.Customer            = Item.Customer
       and SaNet.InvoiceNumber       = Item.AccountingDocument
       and SaNet.TransactionCurrency = Item.TransactionCurrency
-    left outer join ZI_ARCS_DocKey    as Parent
+    left outer join /CCBJI/I_ARCS_DocKey    as Parent
       on  Parent.CompanyCode        = Item.CompanyCode
       and Parent.Customer           = Item.Customer
       and Parent.AccountingDocument = Item.ReferenceDocument10

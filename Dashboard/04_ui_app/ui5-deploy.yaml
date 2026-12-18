@@ -1,6 +1,6 @@
 specVersion: "3.0"
 metadata:
-  name: zarcs.dashboard
+  name: ccbji.arcs.dashboard
 type: application
 builder:
   resources:
@@ -13,7 +13,7 @@ builder:
           url: https://<host>:<port>
           client: "<client>"
         app:
-          name: ZARCS_DASH            # BSP application, max 15 characters
+          name: /CCBJI/ARCSDASH            # BSP application (namespaced)
           description: AR Current Status dashboard
           package: <package>
           transport: <transport request>

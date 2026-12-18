@@ -6,8 +6,8 @@
 // One row = one row of the classic ALV list of /CCEJ/RDFIARR_AR_CURRENT_STATS.
 // Root view entity so it can be exposed as a read-only RAP query BO and used
 // as the single source for the analytical cube.
-define root view entity ZI_ARCS_OpenItem
-  as select from ZI_ARCS_OpenItemMaster as Item
+define root view entity /CCBJI/I_ARCS_OpenItem
+  as select from /CCBJI/I_ARCS_OpenItemMaster as Item
     left outer join I_Customer                 as BillTo
       on BillTo.Customer = Item.BillToCustomer
     left outer join I_Customer                 as SoldTo
@@ -18,13 +18,13 @@ define root view entity ZI_ARCS_OpenItem
       on Driver.Customer = Item.DriverCode
     left outer join I_Customer                 as Route
       on Route.Customer = Item.RouteCode
-    left outer join ZI_ARCS_W_SiteName         as DelSite
+    left outer join /CCBJI/I_ARCS_W_SiteName         as DelSite
       on  DelSite.CompanyCode = Item.CompanyCode
       and DelSite.Plant       = Item.DeliveryPlant
-    left outer join ZI_ARCS_W_SiteName         as BillSite
+    left outer join /CCBJI/I_ARCS_W_SiteName         as BillSite
       on  BillSite.CompanyCode = Item.CompanyCode
       and BillSite.Plant       = Item.BillingPlant
-    left outer join ZI_ARCS_W_SiteName         as SalesSite
+    left outer join /CCBJI/I_ARCS_W_SiteName         as SalesSite
       on  SalesSite.CompanyCode = Item.CompanyCode
       and SalesSite.Plant       = Item.SalesPlant
     left outer join tvkbt                       as OfficeText
@@ -39,7 +39,7 @@ define root view entity ZI_ARCS_OpenItem
     left outer join t053w                       as SlipText
       on  SlipText.vrsdg = Item.DeliverySlipCategory
       and SlipText.spras = $session.system_language
-    left outer join ZI_ARCS_W_EmployeeName     as Rep
+    left outer join /CCBJI/I_ARCS_W_EmployeeName     as Rep
       on Rep.Employee = Item.RepEmployee
     left outer join I_User                     as CollUser
       on CollUser.UserID = Item.CollectionSpecialist

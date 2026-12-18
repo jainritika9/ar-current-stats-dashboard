@@ -2,7 +2,7 @@
 @Metadata.ignorePropagatedAnnotations: true
 @VDM.viewType: #BASIC
 @EndUserText.label: 'AR Stats wrapper: employee name, current record (PA0002)'
-define view entity ZI_ARCS_W_EmployeeName
+define view entity /CCBJI/I_ARCS_W_EmployeeName
   as select from pa0002
 {
   key pernr         as Employee,

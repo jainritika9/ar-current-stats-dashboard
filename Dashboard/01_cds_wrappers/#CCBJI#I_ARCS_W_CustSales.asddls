@@ -2,7 +2,7 @@
 @Metadata.ignorePropagatedAnnotations: true
 @VDM.viewType: #BASIC
 @EndUserText.label: 'AR Stats wrapper: customer sales data (KNVV, 1 row per customer)'
-define view entity ZI_ARCS_W_CustSales
+define view entity /CCBJI/I_ARCS_W_CustSales
   as select from knvv
 {
   key kunnr                         as Customer,

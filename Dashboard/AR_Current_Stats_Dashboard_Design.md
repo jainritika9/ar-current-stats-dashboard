@@ -64,28 +64,28 @@ MOD-001 sales office/name/route/GL account · MOD-002 sold-to + route/driver for
 ```
  SAPUI5 Overview Page "AR Current Status"   (04_ui_app)          SAPUI5 Fiori elements List Report (05_ui_list_report)
    8 analytical cards + chart/table switch + line-item dialog      full 41-column list, export, object page
-        │  OData V4 – UI  ZUI_ARCS_ANA_O4                                 │  OData V4 – UI  ZUI_ARCS_LIST_O4
+        │  OData V4 – UI  /CCBJI/UI_ARCS_ANA_O4                                 │  OData V4 – UI  /CCBJI/UI_ARCS_LIST_O4
         ▼                                                                 ▼
- ZUI_ARCS_ANALYTICS (service definition)                         ZUI_ARCS_LIST (service definition)
+ /CCBJI/UI_ARCS_ANALYTICS (service definition)                         /CCBJI/UI_ARCS_LIST (service definition)
         │ expose                                                          │ expose
- ZI_ARCS_OpenItemCube  (#CUBE, measures, mandatory filters)      ZC_ARCS_OpenItem  (RAP projection, transactional_query + metadata extension)
+ /CCBJI/I_ARCS_OpenItemCube  (#CUBE, measures, mandatory filters)      /CCBJI/C_ARCS_OpenItem  (RAP projection, transactional_query + metadata extension)
         └─────────────────────────────┬───────────────────────────────────┘
-                              ZI_ARCS_OpenItem   (root view entity = one classic ALV row)
+                              /CCBJI/I_ARCS_OpenItem   (root view entity = one classic ALV row)
                                       │  texts: names, plant names, sales-office text, user, employee
-                              ZI_ARCS_OpenItemMaster  (L3: master-data codes, delivery plant, office/route, scope flags)
+                              /CCBJI/I_ARCS_OpenItemMaster  (L3: master-data codes, delivery plant, office/route, scope flags)
                                       │
-                              ZI_ARCS_OpenItemSales   (L2: invoice → sales order → your-reference / tour key)
+                              /CCBJI/I_ARCS_OpenItemSales   (L2: invoice → sales order → your-reference / tour key)
                                       │
-                              ZI_ARCS_OpenItemKeys    (L1: open items with SA netting) ◄─ ZI_ARCS_SaNet, ZI_ARCS_DocKey
+                              /CCBJI/I_ARCS_OpenItemKeys    (L1: open items with SA netting) ◄─ /CCBJI/I_ARCS_SaNet, /CCBJI/I_ARCS_DocKey
                                       │
-                              ZI_ARCS_OpenItemRaw     ◄─ I_OperationalAcctgDocItem (released)  [replaces BSID]
+                              /CCBJI/I_ARCS_OpenItemRaw     ◄─ I_OperationalAcctgDocItem (released)  [replaces BSID]
                                       │
-              ZI_ARCS_W_*  wrapper views (10, aggregating) + direct joins of 1:1 tables (T053B/W, TVV2T, TVKBT, KNB1, VBRK, LIKP, VBAK)
+              /CCBJI/I_ARCS_W_*  wrapper views (10, aggregating) + direct joins of 1:1 tables (T053B/W, TVV2T, TVKBT, KNB1, VBRK, LIKP, VBAK)
 ```
 
 **Why layers:** a view-entity join condition can only compare elements, not computed expressions, so each derived key (tour key, delivery plant, sales office) needs its own layer before it can drive the next join. The layers are also the reconciliation checkpoints.
 
-**Clean-core:** the base reads the released `I_OperationalAcctgDocItem`, `I_Customer`, `I_CalendarDate`, `I_User`. Everything with no released equivalent is either isolated in a `ZI_ARCS_W_*` wrapper (KNVV extension fields, `/CCEJ/*`, `/DSD/*`, PA0002, TVARVC, UDMBPSEGMENTS, VBRP, VBKD — these need `max()`/`group by` to avoid duplicate rows and double-counted amounts) or joined directly where the join is 1:1 (T053B/W, TVV2T, TVKBT, KNB1, VBRK, LIKP, VBAK). **Trade-off of the smaller view count:** the directly joined tables sit in L2/L3/L4 instead of one wrapper each, so replacing them later touches those views rather than one file. Total: 19 CDS views (was 29).
+**Clean-core:** the base reads the released `I_OperationalAcctgDocItem`, `I_Customer`, `I_CalendarDate`, `I_User`. Everything with no released equivalent is either isolated in a `/CCBJI/I_ARCS_W_*` wrapper (KNVV extension fields, `/CCEJ/*`, `/DSD/*`, PA0002, TVARVC, UDMBPSEGMENTS, VBRP, VBKD — these need `max()`/`group by` to avoid duplicate rows and double-counted amounts) or joined directly where the join is 1:1 (T053B/W, TVV2T, TVKBT, KNB1, VBRK, LIKP, VBAK). **Trade-off of the smaller view count:** the directly joined tables sit in L2/L3/L4 instead of one wrapper each, so replacing them later touches those views rather than one file. Total: 19 CDS views (was 29).
 
 **RAP:** the report is read-only, so the RAP business object is a *query* BO: root view entity + projection with `provider contract transactional_query` + metadata extension + service definition/binding. No behavior definition is needed (add one only if actions such as "send reminder" are ever required).
 
@@ -157,10 +157,10 @@ All amounts are in transaction (document) currency, as in the classic report. Th
 
 | # | Classic rule (form) | Implementation |
 |---|---|---|
-| R1 | Open customer items = BSID | `ZI_ARCS_OpenItemRaw`: `FinancialAccountType = 'D'`, `ClearingAccountingDocument = ''` on `I_OperationalAcctgDocItem` |
+| R1 | Open customer items = BSID | `/CCBJI/I_ARCS_OpenItemRaw`: `FinancialAccountType = 'D'`, `ClearingAccountingDocument = ''` on `I_OperationalAcctgDocItem` |
 | R2 | Credit items negative (`SHKZG = H`) | `SignedAmount = abs(amount) × −1` for `H` |
 | R3 | Amount shown ×100 (JPY internal format) | not needed: currency semantics (`curr_to_decfloat_amount`) give the real amount |
-| R4 | SA items whose XBLNR = an invoice number are added to that invoice's amount and not listed separately (`F_POPULATE_FINAL`, range `G_R_RANGE`) | `ZI_ARCS_SaNet` (Σ per company/customer/invoice) joined in L1; SA row hidden when `ZI_ARCS_DocKey` finds the invoice |
+| R4 | SA items whose XBLNR = an invoice number are added to that invoice's amount and not listed separately (`F_POPULATE_FINAL`, range `G_R_RANGE`) | `/CCBJI/I_ARCS_SaNet` (Σ per company/customer/invoice) joined in L1; SA row hidden when `/CCBJI/I_ARCS_DocKey` finds the invoice |
 | R5 | Payment due date by `DETERMINE_DUE_DATE` | `NetDueDate` of the released view (see §15.2 D3) |
 | R6 | Tour documents XE/ZX/ZY: tour = `'20' && XBLNR` → driver/route/plant from `/DSD/HH_RAHD` | `Raw.IsTourDocument`, `Sales.TourKey`, `W_Tour`; delivery plant = tour plant |
 | R7 | Other documents: RV/RW → own invoice; SA/XC/XV → invoice in XBLNR+0(10); invoice → VBRP → sales order → VBAK-XBLNR (visit list) → tour `'20' && visit list` | `Raw.TourBillingDocument`, `W_BillingItem`, VBAK, `Sales.TourKey` |
@@ -197,24 +197,24 @@ All amounts are in transaction (document) currency, as in the classic report. Th
 
 | Object | Type | Purpose | Reads |
 |---|---|---|---|
-| `ZI_ARCS_W_CustSales` | wrapper | one row per customer from KNVV (`max()` per attribute) | `knvv` |
-| `ZI_ARCS_W_SiteName` | wrapper | plant abbreviation | `/ccej/tzktfi0001` |
-| `ZI_ARCS_W_SalesRoute` | wrapper | sales route per customer | `/ccej/tzktsd0004` |
-| `ZI_ARCS_W_Tour` | wrapper | tour header | `/dsd/hh_rahd` |
-| `ZI_ARCS_W_BillingItem`, `_SalesRef` | wrapper | invoice → sales order, order → your-reference | `vbrp`, `vbkd` |
-| `ZI_ARCS_W_OnlineAcctGroup` | wrapper | account groups in scope | `tvarvc` |
-| `ZI_ARCS_W_StoreFlag` | wrapper | online-settlement flag per store | `/ccej/tzktsd0005` |
-| `ZI_ARCS_W_EmployeeName` | wrapper | current employee name | `pa0002` |
-| `ZI_ARCS_W_CollSpecialist` | wrapper | collection specialist per BP | `udmbpsegments` |
-| `ZI_ARCS_OpenItemRaw` | basic | open customer items, signed amount, helper keys | `I_OperationalAcctgDocItem` |
-| `ZI_ARCS_SaNet`, `ZI_ARCS_DocKey` | helper | SA netting / existence | Raw |
-| `ZI_ARCS_OpenItemKeys` (L1), `_Sales` (L2), `_Master` (L3) | composite | derivation layers | see §3 |
-| `ZI_ARCS_OpenItem` (L4) | root view entity | classic ALV row + aging helpers | L3 + texts |
-| `ZI_ARCS_OpenItemCube` | #CUBE | dimensions, measures, mandatory filters | `ZI_ARCS_OpenItem`, `I_CalendarDate` |
-| `ZC_ARCS_OpenItem` + metadata extension | projection | list report: 41 line-item columns, selection fields, 5 facets | `ZI_ARCS_OpenItem` |
-| `ZUI_ARCS_ANALYTICS` / `ZUI_ARCS_LIST` | service definitions | `ArCurrentStatsAnalytics` / `ArCurrentStats` | |
-| `ZUI_ARCS_ANA_O4` / `ZUI_ARCS_LIST_O4` | service bindings (OData V4 – UI) | created in ADT | |
-| `ZCL_ARCS_RECON` | class | reconciliation (§14) | classic report + L4 |
+| `/CCBJI/I_ARCS_W_CustSales` | wrapper | one row per customer from KNVV (`max()` per attribute) | `knvv` |
+| `/CCBJI/I_ARCS_W_SiteName` | wrapper | plant abbreviation | `/ccej/tzktfi0001` |
+| `/CCBJI/I_ARCS_W_SalesRoute` | wrapper | sales route per customer | `/ccej/tzktsd0004` |
+| `/CCBJI/I_ARCS_W_Tour` | wrapper | tour header | `/dsd/hh_rahd` |
+| `/CCBJI/I_ARCS_W_BillingItem`, `_SalesRef` | wrapper | invoice → sales order, order → your-reference | `vbrp`, `vbkd` |
+| `/CCBJI/I_ARCS_W_OnlineAcctGrp` | wrapper | account groups in scope | `tvarvc` |
+| `/CCBJI/I_ARCS_W_StoreFlag` | wrapper | online-settlement flag per store | `/ccej/tzktsd0005` |
+| `/CCBJI/I_ARCS_W_EmployeeName` | wrapper | current employee name | `pa0002` |
+| `/CCBJI/I_ARCS_W_CollSpec` | wrapper | collection specialist per BP | `udmbpsegments` |
+| `/CCBJI/I_ARCS_OpenItemRaw` | basic | open customer items, signed amount, helper keys | `I_OperationalAcctgDocItem` |
+| `/CCBJI/I_ARCS_SaNet`, `/CCBJI/I_ARCS_DocKey` | helper | SA netting / existence | Raw |
+| `/CCBJI/I_ARCS_OpenItemKeys` (L1), `_Sales` (L2), `_Master` (L3) | composite | derivation layers | see §3 |
+| `/CCBJI/I_ARCS_OpenItem` (L4) | root view entity | classic ALV row + aging helpers | L3 + texts |
+| `/CCBJI/I_ARCS_OpenItemCube` | #CUBE | dimensions, measures, mandatory filters | `/CCBJI/I_ARCS_OpenItem`, `I_CalendarDate` |
+| `/CCBJI/C_ARCS_OpenItem` + metadata extension | projection | list report: 41 line-item columns, selection fields, 5 facets | `/CCBJI/I_ARCS_OpenItem` |
+| `/CCBJI/UI_ARCS_ANALYTICS` / `/CCBJI/UI_ARCS_LIST` | service definitions | `ArCurrentStatsAnalytics` / `ArCurrentStats` | |
+| `/CCBJI/UI_ARCS_ANA_O4` / `/CCBJI/UI_ARCS_LIST_O4` | service bindings (OData V4 – UI) | created in ADT | |
+| `/CCBJI/CL_ARCS_RECON` | class | reconciliation (§14) | classic report + L4 |
 
 ## 9. Field mapping (classic ALV column → CDS element)
 
@@ -271,11 +271,11 @@ Cube-only additions: `FiscalYear`, `AccountingDocumentItem` (keys), `DebitCredit
 
 | Layer | Artifact |
 |---|---|
-| Business object | `ZI_ARCS_OpenItem` — `define root view entity`, read-only |
-| Projection | `ZC_ARCS_OpenItem` — `provider contract transactional_query`, `@Search.searchable`, text associations, `@Semantics.amount.currencyCode` |
+| Business object | `/CCBJI/I_ARCS_OpenItem` — `define root view entity`, read-only |
+| Projection | `/CCBJI/C_ARCS_OpenItem` — `provider contract transactional_query`, `@Search.searchable`, text associations, `@Semantics.amount.currencyCode` |
 | UI | metadata extension: `@UI.lineItem` (41 columns, importance), `@UI.selectionField` (company, payer, bill-to, delivery plant, doc type, posting date, due date, billing plant, slip category, online flags), `@UI.facet` (General, Partners, Plants and Tour, Invoicing, Sales Organisation and People) |
-| Analytics | `ZI_ARCS_OpenItemCube` exposed directly (OData V4 – UI rejects `analytical_query`) |
-| Services | `ZUI_ARCS_ANALYTICS`→`ZUI_ARCS_ANA_O4`; `ZUI_ARCS_LIST`→`ZUI_ARCS_LIST_O4` |
+| Analytics | `/CCBJI/I_ARCS_OpenItemCube` exposed directly (OData V4 – UI rejects `analytical_query`) |
+| Services | `/CCBJI/UI_ARCS_ANALYTICS`→`/CCBJI/UI_ARCS_ANA_O4`; `/CCBJI/UI_ARCS_LIST`→`/CCBJI/UI_ARCS_LIST_O4` |
 | Behavior | none (query only). Extension point: add a behavior definition + projection behavior if write actions are introduced |
 
 OData test URL and publish troubleshooting: `03_rap_service/SERVICE_BINDINGS.md`.
@@ -284,12 +284,12 @@ OData test URL and publish troubleshooting: `03_rap_service/SERVICE_BINDINGS.md`
 
 | File | Role |
 |---|---|
-| `04_ui_app/webapp/manifest.json` | OVP app `zarcs.dashboard`, OData V4 `mainModel`, 8 cards, controller extension registration, inbound `ARCurrentStats-display` |
+| `04_ui_app/webapp/manifest.json` | OVP app `ccbji.arcs.dashboard`, OData V4 `mainModel`, 8 cards, controller extension registration, inbound `ARCurrentStats-display` |
 | `04_ui_app/webapp/annotations/annotation.xml` | `Aggregation.ApplySupported` (groupable / aggregatable), `CustomAggregate`, `Analytics.Measure/Dimension`, per card `UI.Chart`, `UI.PresentationVariant` (sorted by dimension), `UI.DataPoint` |
 | `04_ui_app/webapp/ext/MainExt.controller.js` | defaults, chart/table switch, list dialog, Excel export |
 | `04_ui_app/webapp/i18n/i18n.properties` | card titles (add `i18n_ja.properties` for Japanese) |
 | `05_ui_list_report/webapp/manifest.json` | Fiori elements V4 list report + object page on `ArCurrentStats` |
-| `ui5.yaml`, `ui5-deploy.yaml`, `package.json` | VS Code / Fiori tools build and ABAP deployment (BSP `ZARCS_DASH`) |
+| `ui5.yaml`, `ui5-deploy.yaml`, `package.json` | VS Code / Fiori tools build and ABAP deployment (BSP `/CCBJI/ARCSDASH`) |
 
 `manifest.json` and `annotation.xml` were generated from one card table, so a card is changed in one place (id, chart type, dimension, measures, header measure).
 
@@ -297,14 +297,14 @@ OData test URL and publish troubleshooting: `03_rap_service/SERVICE_BINDINGS.md`
 - **No write path;** no personal data beyond names already visible in the classic report (collection specialist, billing responsible).
 
 ## 13. Deployment
-1. ADT: create objects in package `Z…` in the order **wrappers → Raw/SaNet/DocKey → L1 → L2 → L3 → L4 → cube → projection + MDE → service definitions → bindings** (publish both).
+1. ADT: create objects in a `/CCBJI/` package in the order **wrappers → Raw/SaNet/DocKey → L1 → L2 → L3 → L4 → cube → projection + MDE → service definitions → bindings** (publish both).
 2. `/IWFND/V4_ADMIN` cache cleanup after every cube change.
 3. VS Code: `npm install`, fill `<host>`, `<client>`, `<package>`, `<transport>` in the yaml files, `npm start` (preview), `npm run deploy`.
 4. `/UI2/SEMOBJ`: `ARCurrentStats`, `ARCurrentStatsList`; Launchpad Designer: catalog, target mappings (id = `sap.app.id`), tiles; transport.
 5. **BTP / ABAP Cloud variant:** replace the wrapper views with released CDS views, APIs or replicated tables (the only code that changes); deploy the same UI via `mta.yaml` to the HTML5 Application Repository with a destination to the service; PA0002/UDMBPSEGMENTS/DSD data must be replicated or served through released APIs.
 
 ## 14. Test and reconciliation
-`06_reconciliation/zcl_arcs_recon.clas.abap` (run in ADT, F9) submits the classic report with the same selection, captures its ALV table through `CL_SALV_BS_RUNTIME_INFO`, reads `ZI_ARCS_OpenItem`, and reports: rows only in either side, row count and amount differences per document, and per field the first mismatch and the number of rows that differ across all 40 mapped columns.
+`06_reconciliation/#ccbji#cl_arcs_recon.clas.abap` (run in ADT, F9) submits the classic report with the same selection, captures its ALV table through `CL_SALV_BS_RUNTIME_INFO`, reads `/CCBJI/I_ARCS_OpenItem`, and reports: rows only in either side, row count and amount differences per document, and per field the first mismatch and the number of rows that differ across all 40 mapped columns.
 
 Suggested test set: (a) one company code, one month, all payers; (b) a tour-document payer (XE/ZX/ZY); (c) a payer with SA payments on invoices; (d) `S_OSFLAG = X`; (e) a billing-plant filter; (f) a credit memo reference (`RV/RW/XC/XV`); (g) a customer with several sales areas. **Sign-off criterion: zero differences, or each remaining difference explained in §15.2 and accepted by the business.**
 
@@ -350,13 +350,17 @@ Dashboard checks: every card returns data for the default filter; the card heade
 ## 16. File inventory (`Dashboard/`)
 
 ```
-01_cds_wrappers/   ZI_ARCS_W_*.asddls                (10 wrapper views)
-02_cds_model/      ZI_ARCS_OpenItemRaw, _SaNet, _DocKey, _OpenItemKeys, _OpenItemSales, _OpenItemMaster,
-                   ZI_ARCS_OpenItem, ZI_ARCS_OpenItemCube
-03_rap_service/    ZC_ARCS_OpenItem (.asddls .asddlxs), ZUI_ARCS_ANALYTICS.srvd, ZUI_ARCS_LIST.srvd, SERVICE_BINDINGS.md
+01_cds_wrappers/   /CCBJI/I_ARCS_W_*.asddls                (10 wrapper views)
+02_cds_model/      /CCBJI/I_ARCS_OpenItemRaw, _SaNet, _DocKey, _OpenItemKeys, _OpenItemSales, _OpenItemMaster,
+                   /CCBJI/I_ARCS_OpenItem, /CCBJI/I_ARCS_OpenItemCube
+03_rap_service/    /CCBJI/C_ARCS_OpenItem (.asddls .asddlxs), /CCBJI/UI_ARCS_ANALYTICS.srvd, /CCBJI/UI_ARCS_LIST.srvd, SERVICE_BINDINGS.md
 04_ui_app/         Overview Page: webapp/manifest.json, Component.js, annotations/annotation.xml, ext/MainExt.controller.js,
                    i18n/, ui5.yaml, ui5-deploy.yaml, package.json
 05_ui_list_report/ Fiori elements list report (manifest.json, Component.js, i18n)
-06_reconciliation/ zcl_arcs_recon.clas.abap
+06_reconciliation/ #ccbji#cl_arcs_recon.clas.abap
 AR_Current_Stats_Dashboard_Design.md   (this document)
 ```
+
+## Naming convention
+
+All repository objects use the `/CCBJI/` namespace: CDS views `/CCBJI/I_ARCS_*`, projection `/CCBJI/C_ARCS_*`, service definitions and bindings `/CCBJI/UI_ARCS_*`, class `/CCBJI/CL_ARCS_RECON`, BSP `/CCBJI/ARCSDASH`. Because file names cannot contain `/`, files in this repo use `#CCBJI#` in place of `/CCBJI/` (abapGit style). The two longest wrappers were shortened to stay within the 30-character name limit (`..._W_OnlineAcctGrp`, `..._W_CollSpec`). Verify the namespaced OData URL and service namespace (`com.sap.gateway.srvd._ccbji_.ui_arcs_analytics.v0001`) against the generated `$metadata` after publishing.

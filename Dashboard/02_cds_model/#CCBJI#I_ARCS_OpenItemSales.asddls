@@ -3,17 +3,17 @@
 @Metadata.ignorePropagatedAnnotations: true
 // F_READ_VBAK + F_READ_RAHD: invoice -> billing item -> sales order -> VBKD
 // your-reference (sales office/route) and VBAK visit list (tour key).
-define view entity ZI_ARCS_OpenItemSales
-  as select from ZI_ARCS_OpenItemKeys as Item
-    left outer join ZI_ARCS_W_BillingItem as BillOwn
+define view entity /CCBJI/I_ARCS_OpenItemSales
+  as select from /CCBJI/I_ARCS_OpenItemKeys as Item
+    left outer join /CCBJI/I_ARCS_W_BillingItem as BillOwn
       on BillOwn.BillingDocument = Item.AccountingDocument
-    left outer join ZI_ARCS_W_BillingItem as BillRef
+    left outer join /CCBJI/I_ARCS_W_BillingItem as BillRef
       on BillRef.BillingDocument = Item.ReferenceDocument10
-    left outer join ZI_ARCS_W_BillingItem as BillTour
+    left outer join /CCBJI/I_ARCS_W_BillingItem as BillTour
       on BillTour.BillingDocument = Item.TourBillingDocument
-    left outer join ZI_ARCS_W_SalesRef    as RefOwn
+    left outer join /CCBJI/I_ARCS_W_SalesRef    as RefOwn
       on RefOwn.SalesOrder = BillOwn.SalesOrder
-    left outer join ZI_ARCS_W_SalesRef    as RefByRef
+    left outer join /CCBJI/I_ARCS_W_SalesRef    as RefByRef
       on RefByRef.SalesOrder = BillRef.SalesOrder
     left outer join vbak                   as HdrTour
       on HdrTour.vbeln = BillTour.SalesOrder

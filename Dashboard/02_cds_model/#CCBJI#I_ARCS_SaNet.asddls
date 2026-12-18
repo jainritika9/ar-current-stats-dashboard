@@ -3,8 +3,8 @@
 @Metadata.ignorePropagatedAnnotations: true
 // F_POPULATE_FINAL: SA (payment-on-account) items whose XBLNR equals an
 // invoice number are added to that invoice's amount.
-define view entity ZI_ARCS_SaNet
-  as select from ZI_ARCS_OpenItemRaw as Sa
+define view entity /CCBJI/I_ARCS_SaNet
+  as select from /CCBJI/I_ARCS_OpenItemRaw as Sa
 {
   key Sa.CompanyCode,
   key Sa.Customer,

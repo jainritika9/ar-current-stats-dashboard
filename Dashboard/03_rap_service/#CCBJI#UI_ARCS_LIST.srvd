@@ -1,0 +1,4 @@
+@EndUserText.label: 'AR current status - list report'
+define service /CCBJI/UI_ARCS_LIST {
+  expose /CCBJI/C_ARCS_OpenItem as ArCurrentStats;
+}

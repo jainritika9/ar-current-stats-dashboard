@@ -1,7 +1,7 @@
 {
   "_version": "1.40.0",
   "sap.app": {
-    "id": "zarcs.dashboard",
+    "id": "ccbji.arcs.dashboard",
     "type": "application",
     "i18n": "i18n/i18n.properties",
     "applicationVersion": {
@@ -11,7 +11,7 @@
     "description": "{{appDescription}}",
     "dataSources": {
       "mainService": {
-        "uri": "/sap/opu/odata4/sap/zui_arcs_ana_o4/srvd/sap/zui_arcs_analytics/0001/",
+        "uri": "/sap/opu/odata4/ccbji/ui_arcs_ana_o4/srvd/ccbji/ui_arcs_analytics/0001/",
         "type": "OData",
         "settings": {
           "annotations": [
@@ -71,7 +71,7 @@
       "i18n": {
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
-          "bundleName": "zarcs.dashboard.i18n.i18n",
+          "bundleName": "ccbji.arcs.dashboard.i18n.i18n",
           "supportedLocales": [
             "",
             "ja"
@@ -95,7 +95,7 @@
       "extensions": {
         "sap.ui.controllerExtensions": {
           "sap.ovp.app.Main": {
-            "controllerName": "zarcs.dashboard.ext.MainExt"
+            "controllerName": "ccbji.arcs.dashboard.ext.MainExt"
           }
         }
       }

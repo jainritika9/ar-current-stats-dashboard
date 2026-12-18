@@ -2,7 +2,7 @@
 @Metadata.ignorePropagatedAnnotations: true
 @VDM.viewType: #BASIC
 @EndUserText.label: 'AR Stats wrapper: DSD tour header (/DSD/HH_RAHD)'
-define view entity ZI_ARCS_W_Tour
+define view entity /CCBJI/I_ARCS_W_Tour
   as select from /dsd/hh_rahd
 {
   key tour_id          as TourId,

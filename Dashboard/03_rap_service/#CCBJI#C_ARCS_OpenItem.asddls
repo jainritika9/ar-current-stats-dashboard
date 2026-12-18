@@ -4,9 +4,9 @@
 @Search.searchable: true
 // Read-only RAP query projection (provider contract transactional_query):
 // no behavior definition is required because the report has no write operations.
-define root view entity ZC_ARCS_OpenItem
+define root view entity /CCBJI/C_ARCS_OpenItem
   provider contract transactional_query
-  as projection on ZI_ARCS_OpenItem
+  as projection on /CCBJI/I_ARCS_OpenItem
 {
   key CompanyCode,
   key FiscalYear,

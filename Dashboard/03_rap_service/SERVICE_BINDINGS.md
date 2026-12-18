@@ -2,8 +2,8 @@
 
 | Binding name (max 20)  | Binding type     | Service definition   | Used by                         |
 |------------------------|------------------|----------------------|---------------------------------|
-| ZUI_ARCS_ANA_O4        | OData V4 - UI    | ZUI_ARCS_ANALYTICS   | Overview Page dashboard         |
-| ZUI_ARCS_LIST_O4       | OData V4 - UI    | ZUI_ARCS_LIST        | Fiori elements list report      |
+| /CCBJI/UI_ARCS_ANA_O4        | OData V4 - UI    | /CCBJI/UI_ARCS_ANALYTICS   | Overview Page dashboard         |
+| /CCBJI/UI_ARCS_LIST_O4       | OData V4 - UI    | /CCBJI/UI_ARCS_LIST        | Fiori elements list report      |
 
 Both: Activate, then Publish. If ADT reports "(Un-)Publishing ... in Customizing Client not allowed",
 publish via SAP GUI: /IWFND/V4_ADMIN > Publish Service Groups > system alias LOCAL.
@@ -11,6 +11,6 @@ After any cube change that adds or renames a field: /IWFND/V4_ADMIN > service gr
 Metadata > Cleanup Cache.
 
 Smoke test (replace <client>; dates are examples):
-/sap/opu/odata4/sap/zui_arcs_ana_o4/srvd/sap/zui_arcs_analytics/0001/ArCurrentStatsAnalytics
+/sap/opu/odata4/ccbji/ui_arcs_ana_o4/srvd/ccbji/ui_arcs_analytics/0001/ArCurrentStatsAnalytics
   ?$apply=filter(PostingDate ge 2026-01-01 and PostingDate le 2026-12-31 and CompanyCode eq '1000' and IsStandardScope eq 'X')
           /groupby((DeliveryPlant),aggregate(OpenAmount,OverdueAmount,ItemCount))&sap-client=<client>

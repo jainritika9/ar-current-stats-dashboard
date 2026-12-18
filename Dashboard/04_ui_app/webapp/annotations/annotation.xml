@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
-  <edmx:Reference Uri="/sap/opu/odata4/sap/zui_arcs_ana_o4/srvd/sap/zui_arcs_analytics/0001/$metadata">
-    <edmx:Include Namespace="com.sap.gateway.srvd.zui_arcs_analytics.v0001" Alias="SAP__self"/>
+  <edmx:Reference Uri="/sap/opu/odata4/ccbji/ui_arcs_ana_o4/srvd/ccbji/ui_arcs_analytics/0001/$metadata">
+    <edmx:Include Namespace="com.sap.gateway.srvd._ccbji_.ui_arcs_analytics.v0001" Alias="SAP__self"/>
   </edmx:Reference>
   <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
   <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>

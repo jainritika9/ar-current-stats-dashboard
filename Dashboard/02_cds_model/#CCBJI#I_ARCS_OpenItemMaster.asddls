@@ -3,15 +3,15 @@
 @Metadata.ignorePropagatedAnnotations: true
 // Resolves every code of the report (plants, office, route, driver, scope
 // flags). Texts are added one layer up so joins can use these derived codes.
-define view entity ZI_ARCS_OpenItemMaster
-  as select from ZI_ARCS_OpenItemSales as Item
-    left outer join ZI_ARCS_W_Tour          as Tour
+define view entity /CCBJI/I_ARCS_OpenItemMaster
+  as select from /CCBJI/I_ARCS_OpenItemSales as Item
+    left outer join /CCBJI/I_ARCS_W_Tour          as Tour
       on Tour.TourId = Item.TourKey
-    left outer join ZI_ARCS_W_CustSales     as ShipKnvv
+    left outer join /CCBJI/I_ARCS_W_CustSales     as ShipKnvv
       on ShipKnvv.Customer = Item.ShipToCustomer
-    left outer join ZI_ARCS_W_CustSales     as PayerKnvv
+    left outer join /CCBJI/I_ARCS_W_CustSales     as PayerKnvv
       on PayerKnvv.Customer = Item.Customer
-    left outer join ZI_ARCS_W_CustSales     as BillKnvv
+    left outer join /CCBJI/I_ARCS_W_CustSales     as BillKnvv
       on BillKnvv.Customer = Item.BillToCustomer
     left outer join knb1                    as BillCo
       on  BillCo.kunnr = Item.BillToCustomer
@@ -20,19 +20,19 @@ define view entity ZI_ARCS_OpenItemMaster
       on BillHdr.vbeln = Item.AccountingDocument
     left outer join likp                    as Delivery
       on Delivery.vbeln = BillHdr.xblnr
-    left outer join ZI_ARCS_W_CollSpecialist as Coll
+    left outer join /CCBJI/I_ARCS_W_CollSpec as Coll
       on Coll.Customer = Item.Customer
-    left outer join ZI_ARCS_W_SalesRoute    as PayerRoute
+    left outer join /CCBJI/I_ARCS_W_SalesRoute    as PayerRoute
       on PayerRoute.Customer = Item.Customer
     left outer join I_Customer              as Payer
       on Payer.Customer = Item.Customer
-    left outer join ZI_ARCS_W_OnlineAcctGroup as ScopeGroup
+    left outer join /CCBJI/I_ARCS_W_OnlineAcctGrp as ScopeGroup
       on ScopeGroup.AccountGroup = Payer.CustomerAccountGroup
-    left outer join ZI_ARCS_W_StoreFlag     as OnlineStore
+    left outer join /CCBJI/I_ARCS_W_StoreFlag     as OnlineStore
       on  OnlineStore.Customer    = Item.Customer
       and OnlineStore.CompanyCode = Item.CompanyCode
       and OnlineStore.OnlineFlag  = 'X'
-    left outer join ZI_ARCS_W_StoreFlag     as OfflineStore
+    left outer join /CCBJI/I_ARCS_W_StoreFlag     as OfflineStore
       on  OfflineStore.Customer    = Item.Customer
       and OfflineStore.CompanyCode = Item.CompanyCode
       and OfflineStore.OnlineFlag  = ''

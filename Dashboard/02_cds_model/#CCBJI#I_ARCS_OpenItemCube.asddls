@@ -4,8 +4,8 @@
 @Metadata.allowExtensions: true
 @Metadata.ignorePropagatedAnnotations: true
 @VDM.viewType: #COMPOSITE
-define view entity ZI_ARCS_OpenItemCube
-  as select from ZI_ARCS_OpenItem as Item
+define view entity /CCBJI/I_ARCS_OpenItemCube
+  as select from /CCBJI/I_ARCS_OpenItem as Item
     left outer join I_CalendarDate as Cal
       on Cal.CalendarDate = Item.PostingDate
 {

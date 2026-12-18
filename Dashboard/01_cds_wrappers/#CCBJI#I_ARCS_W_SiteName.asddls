@@ -2,7 +2,7 @@
 @Metadata.ignorePropagatedAnnotations: true
 @VDM.viewType: #BASIC
 @EndUserText.label: 'AR Stats wrapper: plant / site abbreviation (/CCEJ/TZKTFI0001)'
-define view entity ZI_ARCS_W_SiteName
+define view entity /CCBJI/I_ARCS_W_SiteName
   as select from /ccej/tzktfi0001
 {
   key bukrs                     as CompanyCode,

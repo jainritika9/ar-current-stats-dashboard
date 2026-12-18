@@ -1,8 +1,8 @@
 "! Reconciliation tool: runs the classic report /CCEJ/RDFIARR_AR_CURRENT_STATS and the CDS
-"! entity ZI_ARCS_OpenItem for the same selection and compares them row by row.
+"! entity /CCBJI/I_ARCS_OpenItem for the same selection and compares them row by row.
 "! Run in the DEVELOPMENT system that holds the new CDS objects (F9 in ADT).
 "! Prerequisite: the classic report must be able to run in the same system.
-CLASS zcl_arcs_recon DEFINITION PUBLIC FINAL CREATE PUBLIC.
+CLASS /CCBJI/CL_ARCS_RECON DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     INTERFACES if_oo_adt_classrun.
     TYPES: ty_r_bukrs TYPE RANGE OF bukrs,
@@ -22,7 +22,7 @@ CLASS zcl_arcs_recon DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS get_map RETURNING VALUE(rt_map) TYPE ty_t_map.
 ENDCLASS.
 
-CLASS zcl_arcs_recon IMPLEMENTATION.
+CLASS /CCBJI/CL_ARCS_RECON IMPLEMENTATION.
 
   METHOD if_oo_adt_classrun~main.
     " ---- adjust the selection to reconcile ----
@@ -104,7 +104,7 @@ CLASS zcl_arcs_recon IMPLEMENTATION.
     cl_salv_bs_runtime_info=>clear_all( ).
 
     " ---- 2. CDS ----
-    SELECT * FROM zi_arcs_openitem
+    SELECT * FROM /CCBJI/I_ARCS_OPENITEM
       WHERE CompanyCode IN @it_bukrs AND Payer IN @it_payer AND PostingDate IN @it_budat
         AND ( ( @iv_online = @abap_true  AND IsOnlineSettlement = 'X' )
            OR ( @iv_online = @abap_false AND IsStandardScope    = 'X' ) )

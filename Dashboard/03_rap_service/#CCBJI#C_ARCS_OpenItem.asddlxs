@@ -2,7 +2,7 @@
 @UI.headerInfo: { typeName: 'Open Item', typeNamePlural: 'AR Current Status',
                 title: { type: #STANDARD, value: 'AccountingDocument' },
                 description: { type: #STANDARD, value: 'PayerName' } }
-annotate view ZC_ARCS_OpenItem with
+annotate view /CCBJI/C_ARCS_OpenItem with
 {
   @UI.facet: [ { id: 'General', purpose: #STANDARD, type: #FIELDGROUP_REFERENCE, label: 'General', targetQualifier: 'General', position: 10 },
                { id: 'Partners', purpose: #STANDARD, type: #FIELDGROUP_REFERENCE, label: 'Partners', targetQualifier: 'Partners', position: 20 },

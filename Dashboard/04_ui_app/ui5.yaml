@@ -1,6 +1,6 @@
 specVersion: "3.0"
 metadata:
-  name: zarcs.dashboard
+  name: ccbji.arcs.dashboard
 type: application
 server:
   customMiddleware:

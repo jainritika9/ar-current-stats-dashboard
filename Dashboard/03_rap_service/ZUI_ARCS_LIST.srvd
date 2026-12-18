@@ -1,4 +1,0 @@
-@EndUserText.label: 'AR current status - list report'
-define service ZUI_ARCS_LIST {
-  expose ZC_ARCS_OpenItem as ArCurrentStats;
-}

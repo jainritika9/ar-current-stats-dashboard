@@ -71,7 +71,7 @@ sap.ui.define([
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 
-  return Controller.extend("zarcs.dashboard.ext.MainExt", {
+  return Controller.extend("ccbji.arcs.dashboard.ext.MainExt", {
 
     onInit: function () {
       var that = this;

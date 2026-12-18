@@ -4,7 +4,7 @@
 @VDM.viewType: #BASIC
 // Open customer line items = what the classic report read from BSID:
 // account type D and not cleared.
-define view entity ZI_ARCS_OpenItemRaw
+define view entity /CCBJI/I_ARCS_OpenItemRaw
   as select from I_OperationalAcctgDocItem as Item
 {
   key Item.CompanyCode,
