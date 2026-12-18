@@ -13,6 +13,6 @@ After any cube change that adds or renames a field: /IWFND/V4_ADMIN > service gr
 Metadata > Cleanup Cache.
 
 Smoke test (replace <client>; dates are examples):
-/sap/opu/odata4/ccbji/ui_arcs_ana_o4/srvd/ccbji/ui_arcs_analytics/0001/ArCurrentStatsAnalytics
+/sap/opu/odata4/ccbji/ui_arcs_ana_o4/srvd_a2x/ccbji/ui_arcs_analytics/0001/ArCurrentStatsAnalytics
   ?$apply=filter(PostingDate ge 2026-01-01 and PostingDate le 2026-12-31 and CompanyCode eq '1000' and IsStandardScope eq 'X')
           /groupby((DeliveryPlant),aggregate(OpenAmount,OverdueAmount,ItemCount))&sap-client=<client>
