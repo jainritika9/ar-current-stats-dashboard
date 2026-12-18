@@ -353,7 +353,7 @@ Dashboard checks: every card returns data for the default filter; the card heade
 01_cds_wrappers/   /CCBJI/I_ARCS_W_*.asddls                (10 wrapper views)
 02_cds_model/      /CCBJI/I_ARCS_OpenItemRaw, _SaNet, _DocKey, _OpenItemKeys, _OpenItemSales, _OpenItemMaster,
                    /CCBJI/I_ARCS_OpenItem, /CCBJI/I_ARCS_OpenItemCube
-03_rap_service/    /CCBJI/C_ARCS_OpenItem (.asddls .asddlxs), /CCBJI/UI_ARCS_ANALYTICS.srvd, /CCBJI/UI_ARCS_LIST.srvd, SERVICE_BINDINGS.md
+03_rap_service/    /CCBJI/C_ARCS_OpenItem (.asddls .asddlxs), /CCBJI/UI_ARCS_ANALYTICS.srvd, /CCBJI/UI_ARCS_LIST.srvd, two .srvb.xml binding descriptors, SERVICE_BINDINGS.md
 04_ui_app/         Overview Page: webapp/manifest.json, Component.js, annotations/annotation.xml, ext/MainExt.controller.js,
                    i18n/, ui5.yaml, ui5-deploy.yaml, package.json
 05_ui_list_report/ Fiori elements list report (manifest.json, Component.js, i18n)

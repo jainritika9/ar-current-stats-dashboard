@@ -1,4 +1,6 @@
-# Service bindings (created in ADT: right-click the service definition > New Service Binding)
+# Service bindings
+
+Descriptors: `#CCBJI#UI_ARCS_ANA_O4.srvb.xml` and `#CCBJI#UI_ARCS_LIST_O4.srvb.xml` (abapGit-style). In ADT: right-click the service definition > New Service Binding, using the values in these files.
 
 | Binding name (max 20)  | Binding type     | Service definition   | Used by                         |
 |------------------------|------------------|----------------------|---------------------------------|

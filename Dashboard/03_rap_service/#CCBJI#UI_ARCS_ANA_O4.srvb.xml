@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- abapGit-style descriptor of the service binding (a binding has no ABAP source; create it in ADT with these values) -->
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_SRVB" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <SRVB>
+    <NAME>/CCBJI/UI_ARCS_ANA_O4</NAME>
+    <DESCRIPTION>AR current status - analytics (OData V4 UI)</DESCRIPTION>
+    <BINDING_TYPE>ODATA</BINDING_TYPE>
+    <ODATA_VERSION>V4</ODATA_VERSION>
+    <CATEGORY>UI</CATEGORY>
+    <SERVICE_DEFINITION>/CCBJI/UI_ARCS_ANALYTICS</SERVICE_DEFINITION>
+    <SERVICE_NAME>/CCBJI/UI_ARCS_ANALYTICS</SERVICE_NAME>
+    <SERVICE_VERSION>0001</SERVICE_VERSION>
+   </SRVB>
+  </asx:values>
+ </asx:abap>
+</abapGit>
