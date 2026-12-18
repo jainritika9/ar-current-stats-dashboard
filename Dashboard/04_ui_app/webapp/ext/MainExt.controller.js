@@ -90,10 +90,8 @@ sap.ui.define([
     },
 
     // ------------------------------------------------------------------ filter bar
-    _filterBar: function () {
-      var o = this.getView().byId("ovpGlobalFilter");
-      if (o) { return o; }
-      return Element.registry.filter(function (e) { return e.isA("sap.ui.comp.smartfilterbar.SmartFilterBar"); })[0] || null;
+    _filterBar: function () {                                  // sap.fe.macros.filterBar.FilterBarAPI of the OVP global filter
+      return this.getView().byId("ovpGlobalMacroFilter") || null;
     },
 
     // Posting date is mandatory (S_BUDAT OBLIGATORY in the report): default = current month.
@@ -102,25 +100,27 @@ sap.ui.define([
       var that = this;
       if (this._defaultsDone) { return; }
       var oBar = this._filterBar();
-      if (!oBar || !oBar.setFilterData) {                       // filter bar not rendered yet: retry
+      var ok = false;
+      if (oBar && oBar.setFilterValues) {
+        try {
+          oBar.setFilterValues("CompanyCode", "EQ", DEFAULT_COMPANY_CODE);
+          oBar.setFilterValues("PostingDate", "BT", DEFAULT_DATE_FROM, ymd(new Date()));
+          oBar.setFilterValues("IsStandardScope", "EQ", DEFAULT_SCOPE);
+          ok = true;
+        } catch (e) { ok = false; }                            // filter fields not created yet
+      }
+      if (!ok) {
         if ((this._defaultTries = (this._defaultTries || 0) + 1) < 40) { setTimeout(function () { that._applyDefaults(); }, 500); }
         return;
       }
       this._defaultsDone = true;
-      var from = DEFAULT_DATE_FROM;
-      var to   = ymd(new Date());
-      oBar.setFilterData({
-        CompanyCode: { ranges: [{ exclude: false, operation: "EQ", keyField: "CompanyCode", value1: DEFAULT_COMPANY_CODE }] },
-        PostingDate: { ranges: [{ exclude: false, operation: "BT", keyField: "PostingDate", value1: from, value2: to }] },
-        IsStandardScope: { ranges: [{ exclude: false, operation: "EQ", keyField: "IsStandardScope", value1: DEFAULT_SCOPE }] }
-      }, true);
-      if (oBar.search) { setTimeout(function () { oBar.search(); }, 300); }   // same as pressing "Go"
+      setTimeout(function () { oBar.triggerSearch(); }, 500);   // same as pressing "Go"
     },
 
     _currentFilters: function () {
       var oBar = this._filterBar();
-      var a = (oBar && oBar.getFilters && oBar.getFilters()) || [];
-      return a;
+      var f = oBar && oBar.getFilters && oBar.getFilters();
+      return f ? (Array.isArray(f) ? f : [f]) : [];
     },
 
     // ------------------------------------------------------------------ card enhancement

@@ -58,6 +58,7 @@
           <PropertyPath>DeliverySlipAttach</PropertyPath>
           <PropertyPath>TransactionCurrency</PropertyPath>
           <PropertyPath>IsOnlineSettlement</PropertyPath>
+        <PropertyPath>IsStandardScope</PropertyPath>
           <PropertyPath>IsStandardScope</PropertyPath>
           <PropertyPath>NetDueDate</PropertyPath>
           <PropertyPath>DocumentDate</PropertyPath>
@@ -106,6 +107,8 @@
         <PropertyValue Property="ChartType" EnumMember="UI.ChartType/Donut"/>
         <PropertyValue Property="Dimensions"><Collection><PropertyPath>DueStatus</PropertyPath></Collection></PropertyValue>
         <PropertyValue Property="Measures"><Collection><PropertyPath>OpenAmount</PropertyPath></Collection></PropertyValue>
+        <PropertyValue Property="DimensionAttributes"><Collection><Record Type="UI.ChartDimensionAttributeType"><PropertyValue Property="Dimension" PropertyPath="DueStatus"/><PropertyValue Property="Role" EnumMember="UI.ChartDimensionRoleType/Category"/></Record></Collection></PropertyValue>
+        <PropertyValue Property="MeasureAttributes"><Collection><Record Type="UI.ChartMeasureAttributeType"><PropertyValue Property="Measure" PropertyPath="OpenAmount"/><PropertyValue Property="Role" EnumMember="UI.ChartMeasureRoleType/Axis1"/><PropertyValue Property="DataPoint" AnnotationPath="@UI.DataPoint#total"/></Record></Collection></PropertyValue>
       </Record>
     </Annotation>
     <Annotation Term="UI.PresentationVariant" Qualifier="total">
@@ -120,7 +123,6 @@
     <Annotation Term="UI.DataPoint" Qualifier="total">
       <Record Type="UI.DataPointType">
         <PropertyValue Property="Value" Path="OpenAmount"/>
-        <PropertyValue Property="Criticality" EnumMember="UI.CriticalityType/Neutral"/>
       </Record>
     </Annotation>
     <!-- arcs_aging -->
@@ -129,6 +131,8 @@
         <PropertyValue Property="ChartType" EnumMember="UI.ChartType/Column"/>
         <PropertyValue Property="Dimensions"><Collection><PropertyPath>AgingBucket</PropertyPath></Collection></PropertyValue>
         <PropertyValue Property="Measures"><Collection><PropertyPath>OpenAmount</PropertyPath></Collection></PropertyValue>
+        <PropertyValue Property="DimensionAttributes"><Collection><Record Type="UI.ChartDimensionAttributeType"><PropertyValue Property="Dimension" PropertyPath="AgingBucket"/><PropertyValue Property="Role" EnumMember="UI.ChartDimensionRoleType/Category"/></Record></Collection></PropertyValue>
+        <PropertyValue Property="MeasureAttributes"><Collection><Record Type="UI.ChartMeasureAttributeType"><PropertyValue Property="Measure" PropertyPath="OpenAmount"/><PropertyValue Property="Role" EnumMember="UI.ChartMeasureRoleType/Axis1"/><PropertyValue Property="DataPoint" AnnotationPath="@UI.DataPoint#aging"/></Record></Collection></PropertyValue>
       </Record>
     </Annotation>
     <Annotation Term="UI.PresentationVariant" Qualifier="aging">
@@ -143,7 +147,6 @@
     <Annotation Term="UI.DataPoint" Qualifier="aging">
       <Record Type="UI.DataPointType">
         <PropertyValue Property="Value" Path="OpenAmount"/>
-        <PropertyValue Property="Criticality" EnumMember="UI.CriticalityType/Neutral"/>
       </Record>
     </Annotation>
     <!-- arcs_plant -->
@@ -152,6 +155,8 @@
         <PropertyValue Property="ChartType" EnumMember="UI.ChartType/ColumnStacked"/>
         <PropertyValue Property="Dimensions"><Collection><PropertyPath>DeliveryPlant</PropertyPath></Collection></PropertyValue>
         <PropertyValue Property="Measures"><Collection><PropertyPath>OverdueAmount</PropertyPath><PropertyPath>NotDueAmount</PropertyPath></Collection></PropertyValue>
+        <PropertyValue Property="DimensionAttributes"><Collection><Record Type="UI.ChartDimensionAttributeType"><PropertyValue Property="Dimension" PropertyPath="DeliveryPlant"/><PropertyValue Property="Role" EnumMember="UI.ChartDimensionRoleType/Category"/></Record></Collection></PropertyValue>
+        <PropertyValue Property="MeasureAttributes"><Collection><Record Type="UI.ChartMeasureAttributeType"><PropertyValue Property="Measure" PropertyPath="OverdueAmount"/><PropertyValue Property="Role" EnumMember="UI.ChartMeasureRoleType/Axis1"/><PropertyValue Property="DataPoint" AnnotationPath="@UI.DataPoint#plant"/></Record><Record Type="UI.ChartMeasureAttributeType"><PropertyValue Property="Measure" PropertyPath="NotDueAmount"/><PropertyValue Property="Role" EnumMember="UI.ChartMeasureRoleType/Axis1"/><PropertyValue Property="DataPoint" AnnotationPath="@UI.DataPoint#plant"/></Record></Collection></PropertyValue>
       </Record>
     </Annotation>
     <Annotation Term="UI.PresentationVariant" Qualifier="plant">
@@ -172,9 +177,11 @@
     <!-- arcs_collector -->
     <Annotation Term="UI.Chart" Qualifier="collector">
       <Record Type="UI.ChartDefinitionType">
-        <PropertyValue Property="ChartType" EnumMember="UI.ChartType/BarStacked"/>
+        <PropertyValue Property="ChartType" EnumMember="UI.ChartType/ColumnStacked"/>
         <PropertyValue Property="Dimensions"><Collection><PropertyPath>CollectionSpecialist</PropertyPath></Collection></PropertyValue>
         <PropertyValue Property="Measures"><Collection><PropertyPath>OverdueAmount</PropertyPath><PropertyPath>NotDueAmount</PropertyPath></Collection></PropertyValue>
+        <PropertyValue Property="DimensionAttributes"><Collection><Record Type="UI.ChartDimensionAttributeType"><PropertyValue Property="Dimension" PropertyPath="CollectionSpecialist"/><PropertyValue Property="Role" EnumMember="UI.ChartDimensionRoleType/Category"/></Record></Collection></PropertyValue>
+        <PropertyValue Property="MeasureAttributes"><Collection><Record Type="UI.ChartMeasureAttributeType"><PropertyValue Property="Measure" PropertyPath="OverdueAmount"/><PropertyValue Property="Role" EnumMember="UI.ChartMeasureRoleType/Axis1"/><PropertyValue Property="DataPoint" AnnotationPath="@UI.DataPoint#collector"/></Record><Record Type="UI.ChartMeasureAttributeType"><PropertyValue Property="Measure" PropertyPath="NotDueAmount"/><PropertyValue Property="Role" EnumMember="UI.ChartMeasureRoleType/Axis1"/><PropertyValue Property="DataPoint" AnnotationPath="@UI.DataPoint#collector"/></Record></Collection></PropertyValue>
       </Record>
     </Annotation>
     <Annotation Term="UI.PresentationVariant" Qualifier="collector">
@@ -198,6 +205,8 @@
         <PropertyValue Property="ChartType" EnumMember="UI.ChartType/Bar"/>
         <PropertyValue Property="Dimensions"><Collection><PropertyPath>SalesOffice</PropertyPath></Collection></PropertyValue>
         <PropertyValue Property="Measures"><Collection><PropertyPath>OpenAmount</PropertyPath></Collection></PropertyValue>
+        <PropertyValue Property="DimensionAttributes"><Collection><Record Type="UI.ChartDimensionAttributeType"><PropertyValue Property="Dimension" PropertyPath="SalesOffice"/><PropertyValue Property="Role" EnumMember="UI.ChartDimensionRoleType/Category"/></Record></Collection></PropertyValue>
+        <PropertyValue Property="MeasureAttributes"><Collection><Record Type="UI.ChartMeasureAttributeType"><PropertyValue Property="Measure" PropertyPath="OpenAmount"/><PropertyValue Property="Role" EnumMember="UI.ChartMeasureRoleType/Axis1"/><PropertyValue Property="DataPoint" AnnotationPath="@UI.DataPoint#office"/></Record></Collection></PropertyValue>
       </Record>
     </Annotation>
     <Annotation Term="UI.PresentationVariant" Qualifier="office">
@@ -212,7 +221,6 @@
     <Annotation Term="UI.DataPoint" Qualifier="office">
       <Record Type="UI.DataPointType">
         <PropertyValue Property="Value" Path="OpenAmount"/>
-        <PropertyValue Property="Criticality" EnumMember="UI.CriticalityType/Neutral"/>
       </Record>
     </Annotation>
     <!-- arcs_paymethod -->
@@ -221,6 +229,8 @@
         <PropertyValue Property="ChartType" EnumMember="UI.ChartType/Donut"/>
         <PropertyValue Property="Dimensions"><Collection><PropertyPath>PaymentMethod</PropertyPath></Collection></PropertyValue>
         <PropertyValue Property="Measures"><Collection><PropertyPath>OpenAmount</PropertyPath></Collection></PropertyValue>
+        <PropertyValue Property="DimensionAttributes"><Collection><Record Type="UI.ChartDimensionAttributeType"><PropertyValue Property="Dimension" PropertyPath="PaymentMethod"/><PropertyValue Property="Role" EnumMember="UI.ChartDimensionRoleType/Category"/></Record></Collection></PropertyValue>
+        <PropertyValue Property="MeasureAttributes"><Collection><Record Type="UI.ChartMeasureAttributeType"><PropertyValue Property="Measure" PropertyPath="OpenAmount"/><PropertyValue Property="Role" EnumMember="UI.ChartMeasureRoleType/Axis1"/><PropertyValue Property="DataPoint" AnnotationPath="@UI.DataPoint#paymethod"/></Record></Collection></PropertyValue>
       </Record>
     </Annotation>
     <Annotation Term="UI.PresentationVariant" Qualifier="paymethod">
@@ -235,7 +245,6 @@
     <Annotation Term="UI.DataPoint" Qualifier="paymethod">
       <Record Type="UI.DataPointType">
         <PropertyValue Property="Value" Path="OpenAmount"/>
-        <PropertyValue Property="Criticality" EnumMember="UI.CriticalityType/Neutral"/>
       </Record>
     </Annotation>
     <!-- arcs_doctype -->
@@ -244,6 +253,8 @@
         <PropertyValue Property="ChartType" EnumMember="UI.ChartType/Column"/>
         <PropertyValue Property="Dimensions"><Collection><PropertyPath>DocumentType</PropertyPath></Collection></PropertyValue>
         <PropertyValue Property="Measures"><Collection><PropertyPath>ItemCount</PropertyPath></Collection></PropertyValue>
+        <PropertyValue Property="DimensionAttributes"><Collection><Record Type="UI.ChartDimensionAttributeType"><PropertyValue Property="Dimension" PropertyPath="DocumentType"/><PropertyValue Property="Role" EnumMember="UI.ChartDimensionRoleType/Category"/></Record></Collection></PropertyValue>
+        <PropertyValue Property="MeasureAttributes"><Collection><Record Type="UI.ChartMeasureAttributeType"><PropertyValue Property="Measure" PropertyPath="ItemCount"/><PropertyValue Property="Role" EnumMember="UI.ChartMeasureRoleType/Axis1"/><PropertyValue Property="DataPoint" AnnotationPath="@UI.DataPoint#doctype"/></Record></Collection></PropertyValue>
       </Record>
     </Annotation>
     <Annotation Term="UI.PresentationVariant" Qualifier="doctype">
@@ -258,7 +269,6 @@
     <Annotation Term="UI.DataPoint" Qualifier="doctype">
       <Record Type="UI.DataPointType">
         <PropertyValue Property="Value" Path="ItemCount"/>
-        <PropertyValue Property="Criticality" EnumMember="UI.CriticalityType/Neutral"/>
       </Record>
     </Annotation>
     <!-- arcs_trend -->
@@ -267,6 +277,8 @@
         <PropertyValue Property="ChartType" EnumMember="UI.ChartType/Line"/>
         <PropertyValue Property="Dimensions"><Collection><PropertyPath>PostingYearMonth</PropertyPath></Collection></PropertyValue>
         <PropertyValue Property="Measures"><Collection><PropertyPath>OpenAmount</PropertyPath></Collection></PropertyValue>
+        <PropertyValue Property="DimensionAttributes"><Collection><Record Type="UI.ChartDimensionAttributeType"><PropertyValue Property="Dimension" PropertyPath="PostingYearMonth"/><PropertyValue Property="Role" EnumMember="UI.ChartDimensionRoleType/Category"/></Record></Collection></PropertyValue>
+        <PropertyValue Property="MeasureAttributes"><Collection><Record Type="UI.ChartMeasureAttributeType"><PropertyValue Property="Measure" PropertyPath="OpenAmount"/><PropertyValue Property="Role" EnumMember="UI.ChartMeasureRoleType/Axis1"/><PropertyValue Property="DataPoint" AnnotationPath="@UI.DataPoint#trend"/></Record></Collection></PropertyValue>
       </Record>
     </Annotation>
     <Annotation Term="UI.PresentationVariant" Qualifier="trend">
@@ -281,7 +293,6 @@
     <Annotation Term="UI.DataPoint" Qualifier="trend">
       <Record Type="UI.DataPointType">
         <PropertyValue Property="Value" Path="OpenAmount"/>
-        <PropertyValue Property="Criticality" EnumMember="UI.CriticalityType/Neutral"/>
       </Record>
     </Annotation>
   </Annotations>
