@@ -12,247 +12,235 @@ annotate view /CCBJI/C_ARCS_OpenItem with
   @UI.lineItem: [ { position: 10, importance: #HIGH } ]
   @UI.selectionField: [ { position: 10 } ]
   @EndUserText.label: 'Company Code'
-  CompanyCode,
+  CompanyCode;
 
   @UI.fieldGroup: [ { qualifier: 'PlantsAndTour', position: 10 } ]
   @UI.lineItem: [ { position: 20, importance: #MEDIUM } ]
   @UI.selectionField: [ { position: 40 } ]
   @EndUserText.label: 'Delivery Plant'
-  DeliveryPlant,
+  DeliveryPlant;
 
   @UI.fieldGroup: [ { qualifier: 'PlantsAndTour', position: 20 } ]
   @UI.lineItem: [ { position: 30, importance: #MEDIUM } ]
   @EndUserText.label: 'Delivery Plant Name'
-  DeliveryPlantName,
+  DeliveryPlantName;
 
   @UI.fieldGroup: [ { qualifier: 'Partners', position: 10 } ]
   @UI.lineItem: [ { position: 40, importance: #HIGH } ]
   @UI.selectionField: [ { position: 20 } ]
   @EndUserText.label: 'Payer'
-  Payer,
+  Payer;
 
   @UI.fieldGroup: [ { qualifier: 'Partners', position: 20 } ]
   @UI.lineItem: [ { position: 50, importance: #MEDIUM } ]
   @EndUserText.label: 'Payer Name'
-  PayerName,
+  PayerName;
 
   @UI.fieldGroup: [ { qualifier: 'Partners', position: 30 } ]
   @UI.lineItem: [ { position: 60, importance: #MEDIUM } ]
   @UI.selectionField: [ { position: 30 } ]
   @EndUserText.label: 'Bill-To'
-  BillToCustomer,
+  BillToCustomer;
 
   @UI.fieldGroup: [ { qualifier: 'Partners', position: 40 } ]
   @UI.lineItem: [ { position: 70, importance: #MEDIUM } ]
   @EndUserText.label: 'Bill-To Name'
-  BillToName,
+  BillToName;
 
   @UI.fieldGroup: [ { qualifier: 'Partners', position: 50 } ]
   @UI.lineItem: [ { position: 80, importance: #MEDIUM } ]
   @EndUserText.label: 'Sold-To'
-  SoldToCustomer,
+  SoldToCustomer;
 
   @UI.fieldGroup: [ { qualifier: 'Partners', position: 60 } ]
   @UI.lineItem: [ { position: 90, importance: #MEDIUM } ]
   @EndUserText.label: 'Sold-To Name'
-  SoldToName,
+  SoldToName;
 
   @UI.fieldGroup: [ { qualifier: 'PlantsAndTour', position: 30 } ]
   @UI.lineItem: [ { position: 100, importance: #MEDIUM } ]
   @EndUserText.label: 'Delivery Date'
-  DeliveryDate,
+  DeliveryDate;
 
   @UI.fieldGroup: [ { qualifier: 'Partners', position: 70 } ]
   @UI.lineItem: [ { position: 110, importance: #MEDIUM } ]
   @EndUserText.label: 'Ship-To'
-  ShipToCustomer,
+  ShipToCustomer;
 
   @UI.fieldGroup: [ { qualifier: 'Partners', position: 80 } ]
   @UI.lineItem: [ { position: 120, importance: #MEDIUM } ]
   @EndUserText.label: 'Ship-To Name'
-  ShipToName,
+  ShipToName;
 
   @UI.fieldGroup: [ { qualifier: 'PlantsAndTour', position: 80 } ]
   @UI.lineItem: [ { position: 130, importance: #MEDIUM } ]
   @EndUserText.label: 'Driver Code'
-  DriverCode,
+  DriverCode;
 
   @UI.fieldGroup: [ { qualifier: 'PlantsAndTour', position: 90 } ]
   @UI.lineItem: [ { position: 140, importance: #MEDIUM } ]
   @EndUserText.label: 'Driver Name'
-  DriverName,
+  DriverName;
 
   @UI.fieldGroup: [ { qualifier: 'PlantsAndTour', position: 100 } ]
   @UI.lineItem: [ { position: 150, importance: #MEDIUM } ]
   @EndUserText.label: 'Route Code'
-  RouteCode,
+  RouteCode;
 
   @UI.fieldGroup: [ { qualifier: 'PlantsAndTour', position: 110 } ]
   @UI.lineItem: [ { position: 160, importance: #MEDIUM } ]
   @EndUserText.label: 'Route Name'
-  RouteName,
+  RouteName;
 
   @UI.fieldGroup: [ { qualifier: 'General', position: 10 } ]
   @UI.lineItem: [ { position: 170, importance: #HIGH } ]
   @EndUserText.label: 'Invoice / Document No.'
-  AccountingDocument,
+  AccountingDocument;
 
   @UI.fieldGroup: [ { qualifier: 'General', position: 20 } ]
   @UI.lineItem: [ { position: 180, importance: #MEDIUM } ]
   @UI.selectionField: [ { position: 50 } ]
   @EndUserText.label: 'Document Type'
-  DocumentType,
+  DocumentType;
 
   @UI.fieldGroup: [ { qualifier: 'General', position: 30 } ]
   @UI.lineItem: [ { position: 190, importance: #MEDIUM } ]
   @UI.selectionField: [ { position: 60 } ]
   @EndUserText.label: 'Posting Date'
-  PostingDate,
+  PostingDate;
 
   @UI.fieldGroup: [ { qualifier: 'General', position: 40 } ]
   @UI.lineItem: [ { position: 200, importance: #MEDIUM } ]
   @EndUserText.label: 'Cut-off (Baseline) Date'
-  CutoffDate,
+  CutoffDate;
 
   @UI.fieldGroup: [ { qualifier: 'General', position: 50 } ]
   @UI.lineItem: [ { position: 210, importance: #HIGH } ]
   @UI.selectionField: [ { position: 70 } ]
   @EndUserText.label: 'Payment Due Date'
-  NetDueDate,
+  NetDueDate;
 
   @UI.fieldGroup: [ { qualifier: 'General', position: 60 } ]
   @UI.lineItem: [ { position: 220, importance: #MEDIUM } ]
   @EndUserText.label: 'Document Date'
-  DocumentDate,
+  DocumentDate;
 
   @UI.fieldGroup: [ { qualifier: 'General', position: 70 } ]
   @UI.lineItem: [ { position: 230, importance: #HIGH } ]
   @EndUserText.label: 'Amount'
-  OpenAmount,
+  OpenAmount;
 
   @UI.fieldGroup: [ { qualifier: 'Invoicing', position: 10 } ]
   @UI.lineItem: [ { position: 240, importance: #MEDIUM } ]
   @EndUserText.label: 'Invoice Sending Method'
-  InvoiceSendingMethod,
+  InvoiceSendingMethod;
 
   @UI.fieldGroup: [ { qualifier: 'Invoicing', position: 20 } ]
   @UI.lineItem: [ { position: 250, importance: #MEDIUM } ]
   @EndUserText.label: 'Invoice Format'
-  InvoiceFormat,
+  InvoiceFormat;
 
   @UI.fieldGroup: [ { qualifier: 'Invoicing', position: 40 } ]
   @UI.lineItem: [ { position: 260, importance: #MEDIUM } ]
   @EndUserText.label: 'Delivery Slip Attach'
-  DeliverySlipAttach,
+  DeliverySlipAttach;
 
   @UI.fieldGroup: [ { qualifier: 'PlantsAndTour', position: 60 } ]
   @UI.lineItem: [ { position: 270, importance: #MEDIUM } ]
   @EndUserText.label: 'Sales (Negotiation) Plant'
-  SalesPlant,
+  SalesPlant;
 
   @UI.fieldGroup: [ { qualifier: 'PlantsAndTour', position: 70 } ]
   @UI.lineItem: [ { position: 280, importance: #MEDIUM } ]
   @EndUserText.label: 'Sales Plant Name'
-  SalesPlantName,
+  SalesPlantName;
 
   @UI.fieldGroup: [ { qualifier: 'PlantsAndTour', position: 40 } ]
   @UI.lineItem: [ { position: 290, importance: #MEDIUM } ]
   @UI.selectionField: [ { position: 80 } ]
   @EndUserText.label: 'Billing Plant'
-  BillingPlant,
+  BillingPlant;
 
   @UI.fieldGroup: [ { qualifier: 'PlantsAndTour', position: 50 } ]
   @UI.lineItem: [ { position: 300, importance: #MEDIUM } ]
   @EndUserText.label: 'Billing Plant Name'
-  BillingPlantName,
+  BillingPlantName;
 
   @UI.fieldGroup: [ { qualifier: 'SalesOrg', position: 40 } ]
   @UI.lineItem: [ { position: 310, importance: #MEDIUM } ]
   @EndUserText.label: 'Billing Responsible (Sales Rep)'
-  RepEmployee,
+  RepEmployee;
 
   @UI.fieldGroup: [ { qualifier: 'SalesOrg', position: 50 } ]
   @UI.lineItem: [ { position: 320, importance: #MEDIUM } ]
   @EndUserText.label: 'Billing Responsible Name'
-  RepEmployeeName,
+  RepEmployeeName;
 
   @UI.fieldGroup: [ { qualifier: 'SalesOrg', position: 60 } ]
   @UI.lineItem: [ { position: 330, importance: #MEDIUM } ]
   @EndUserText.label: 'Collection Specialist'
-  CollectionSpecialist,
+  CollectionSpecialist;
 
   @UI.fieldGroup: [ { qualifier: 'SalesOrg', position: 70 } ]
   @UI.lineItem: [ { position: 340, importance: #MEDIUM } ]
   @EndUserText.label: 'Collection Specialist Name'
-  CollectionSpecialistName,
+  CollectionSpecialistName;
 
   @UI.fieldGroup: [ { qualifier: 'General', position: 80 } ]
   @UI.lineItem: [ { position: 350, importance: #MEDIUM } ]
   @EndUserText.label: 'Payment Method'
-  PaymentMethod,
+  PaymentMethod;
 
   @UI.fieldGroup: [ { qualifier: 'General', position: 90 } ]
   @UI.lineItem: [ { position: 360, importance: #MEDIUM } ]
   @EndUserText.label: 'Reference'
-  ReferenceDocument,
+  ReferenceDocument;
 
   @UI.fieldGroup: [ { qualifier: 'General', position: 100 } ]
   @UI.lineItem: [ { position: 370, importance: #MEDIUM } ]
   @EndUserText.label: 'Item Text'
-  ItemText,
+  ItemText;
 
   @UI.fieldGroup: [ { qualifier: 'SalesOrg', position: 10 } ]
   @UI.lineItem: [ { position: 380, importance: #MEDIUM } ]
   @EndUserText.label: 'Sales Office'
-  SalesOffice,
+  SalesOffice;
 
   @UI.fieldGroup: [ { qualifier: 'SalesOrg', position: 20 } ]
   @UI.lineItem: [ { position: 390, importance: #MEDIUM } ]
   @EndUserText.label: 'Sales Office Name'
-  SalesOfficeName,
+  SalesOfficeName;
 
   @UI.fieldGroup: [ { qualifier: 'SalesOrg', position: 30 } ]
   @UI.lineItem: [ { position: 400, importance: #MEDIUM } ]
   @EndUserText.label: 'Sales Route'
-  SalesRoute,
+  SalesRoute;
 
   @UI.fieldGroup: [ { qualifier: 'General', position: 110 } ]
   @UI.lineItem: [ { position: 410, importance: #MEDIUM } ]
   @EndUserText.label: 'GL Account'
-  GLAccount,
-
-
-  FiscalYear,
+  GLAccount;
 
   @UI.fieldGroup: [ { qualifier: 'Invoicing', position: 30 } ]
   @UI.selectionField: [ { position: 90 } ]
   @EndUserText.label: 'Delivery Slip Category'
-  DeliverySlipCategory,
-
-
-  DebitCreditCode,
-
-
-  TransactionCurrency,
-
-
-  OpenAmountNumeric,
+  DeliverySlipCategory;
 
   @UI.selectionField: [ { position: 100 } ]
   @EndUserText.label: 'Online Settlement Store'
-  IsOnlineSettlement,
+  IsOnlineSettlement;
 
   @UI.selectionField: [ { position: 110 } ]
   @EndUserText.label: 'Standard Scope (default mode)'
-  IsStandardScope,
+  IsStandardScope;
 
   @EndUserText.label: 'Aging'
-  AgingBucket,
+  AgingBucket;
 
   @EndUserText.label: 'Due Status'
-  DueStatus,
+  DueStatus;
 
   @UI.lineItem: [ { position: 420, importance: #MEDIUM } ]
   @EndUserText.label: 'Days Past Due'
-  DaysPastDue
+  DaysPastDue;
 }
