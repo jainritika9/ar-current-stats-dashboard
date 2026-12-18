@@ -69,7 +69,8 @@ sap.ui.define([
     "DaysPastDue"];
 
   // Default filter values applied when the dashboard opens (edit here).
-  var DEFAULT_COMPANY_CODE = "1000";
+  var DEFAULT_COMPANY_CODE = "7827";
+  var DEFAULT_DATE_FROM    = "2022-12-31";   // same as the classic report selection; "to" = today
   var DEFAULT_SCOPE        = "X";        // IsStandardScope = X (classic report with online-settlement flag blank)
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -106,9 +107,8 @@ sap.ui.define([
         return;
       }
       this._defaultsDone = true;
-      var d = new Date();
-      var from = ymd(new Date(d.getFullYear(), d.getMonth(), 1));
-      var to   = ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+      var from = DEFAULT_DATE_FROM;
+      var to   = ymd(new Date());
       oBar.setFilterData({
         CompanyCode: { ranges: [{ exclude: false, operation: "EQ", keyField: "CompanyCode", value1: DEFAULT_COMPANY_CODE }] },
         PostingDate: { ranges: [{ exclude: false, operation: "BT", keyField: "PostingDate", value1: from, value2: to }] },
