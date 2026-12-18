@@ -11,7 +11,7 @@ server:
         ui5:
           path: [/resources, /test-resources]
           url: https://ui5.sap.com
-          version: "1.120.0"              # = UI5 version of the target server
+          version: "1.120.40"             # UI5 line of the target server; 1.120.0 has no sap.ovp on the CDN
         backend:
           - path: /sap
             url: https://<host>:<port>    # S/4HANA system (dev), replace
