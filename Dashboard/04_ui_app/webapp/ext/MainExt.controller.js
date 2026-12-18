@@ -71,7 +71,7 @@ sap.ui.define([
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 
-  return Controller.extend("ccbji.arcs.dashboard.ext.MainExt", {
+  return {   // plain object: OVP merges it into sap.ovp.app.Main
 
     onInit: function () {
       var that = this;
@@ -256,5 +256,5 @@ sap.ui.define([
       new Spreadsheet({ workbook: { columns: aCols }, dataSource: aRows, fileName: "AR_Current_Status.xlsx" })
         .build().finally(function () { });
     }
-  });
+  };
 });
