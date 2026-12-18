@@ -68,6 +68,10 @@ sap.ui.define([
     "NetDueDate", "OpenAmount", "TransactionCurrency", "DeliveryPlant", "BillingPlant", "CollectionSpecialistName",
     "DaysPastDue"];
 
+  // Default filter values applied when the dashboard opens (edit here).
+  var DEFAULT_COMPANY_CODE = "1000";
+  var DEFAULT_SCOPE        = "X";        // IsStandardScope = X (classic report with online-settlement flag blank)
+
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 
@@ -86,23 +90,31 @@ sap.ui.define([
 
     // ------------------------------------------------------------------ filter bar
     _filterBar: function () {
-      return this.getView().byId("ovpGlobalFilter") || null;
+      var o = this.getView().byId("ovpGlobalFilter");
+      if (o) { return o; }
+      return Element.registry.filter(function (e) { return e.isA("sap.ui.comp.smartfilterbar.SmartFilterBar"); })[0] || null;
     },
 
     // Posting date is mandatory (S_BUDAT OBLIGATORY in the report): default = current month.
     // Default scope = report default (online-settlement flag blank) -> IsStandardScope = X.
     _applyDefaults: function () {
+      var that = this;
+      if (this._defaultsDone) { return; }
       var oBar = this._filterBar();
-      if (!oBar || this._defaultsDone || !oBar.setFilterData) { return; }
+      if (!oBar || !oBar.setFilterData) {                       // filter bar not rendered yet: retry
+        if ((this._defaultTries = (this._defaultTries || 0) + 1) < 40) { setTimeout(function () { that._applyDefaults(); }, 500); }
+        return;
+      }
       this._defaultsDone = true;
       var d = new Date();
       var from = ymd(new Date(d.getFullYear(), d.getMonth(), 1));
       var to   = ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0));
       oBar.setFilterData({
+        CompanyCode: { ranges: [{ exclude: false, operation: "EQ", keyField: "CompanyCode", value1: DEFAULT_COMPANY_CODE }] },
         PostingDate: { ranges: [{ exclude: false, operation: "BT", keyField: "PostingDate", value1: from, value2: to }] },
-        IsStandardScope: { ranges: [{ exclude: false, operation: "EQ", keyField: "IsStandardScope", value1: "X" }] }
-      }, false);
-      if (oBar.search) { setTimeout(function () { oBar.search(); }, 0); }
+        IsStandardScope: { ranges: [{ exclude: false, operation: "EQ", keyField: "IsStandardScope", value1: DEFAULT_SCOPE }] }
+      }, true);
+      if (oBar.search) { setTimeout(function () { oBar.search(); }, 300); }   // same as pressing "Go"
     },
 
     _currentFilters: function () {
