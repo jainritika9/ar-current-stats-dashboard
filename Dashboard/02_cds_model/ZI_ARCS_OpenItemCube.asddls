@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #CHECK
+@AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'AR Current Status - analytical cube'
 @Analytics.dataCategory: #CUBE
 @Metadata.allowExtensions: true

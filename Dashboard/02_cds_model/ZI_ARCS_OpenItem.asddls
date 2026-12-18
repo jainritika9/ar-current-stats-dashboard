@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #CHECK
+@AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'AR Current Status - open item (report row)'
 @Metadata.ignorePropagatedAnnotations: true
 @Metadata.allowExtensions: true

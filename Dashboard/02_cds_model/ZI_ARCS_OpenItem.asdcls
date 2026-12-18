@@ -1,9 +1,0 @@
-@EndUserText.label: 'AR Stats: company code authorization (F_BKPF_BUK)'
-@MappingRole: true
-// Replaces F_AUTHORITY_CHECK. The classic report aborted when ANY selected
-// company code lacked display authorization; the DCL silently hides rows of
-// company codes the user may not see (standard CDS behaviour).
-define role ZI_ARCS_OpenItem {
-  grant select on ZI_ARCS_OpenItem
-    where ( CompanyCode ) = aspect pfcg_auth( F_BKPF_BUK, BUKRS, ACTVT = '03' );
-}

@@ -1,6 +1,0 @@
-@EndUserText.label: 'AR Stats list: inherit company code authorization'
-@MappingRole: true
-define role ZC_ARCS_OpenItem {
-  grant select on ZC_ARCS_OpenItem
-    where inheriting conditions from entity ZI_ARCS_OpenItem;
-}

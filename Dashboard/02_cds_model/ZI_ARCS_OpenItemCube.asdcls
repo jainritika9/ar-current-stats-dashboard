@@ -1,6 +1,0 @@
-@EndUserText.label: 'AR Stats cube: inherit company code authorization'
-@MappingRole: true
-define role ZI_ARCS_OpenItemCube {
-  grant select on ZI_ARCS_OpenItemCube
-    where inheriting conditions from entity ZI_ARCS_OpenItem;
-}

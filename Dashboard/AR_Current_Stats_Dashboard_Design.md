@@ -70,7 +70,7 @@ MOD-001 sales office/name/route/GL account · MOD-002 sold-to + route/driver for
         │ expose                                                          │ expose
  ZI_ARCS_OpenItemCube  (#CUBE, measures, mandatory filters)      ZC_ARCS_OpenItem  (RAP projection, transactional_query + metadata extension)
         └─────────────────────────────┬───────────────────────────────────┘
-                              ZI_ARCS_OpenItem   (root view entity = one classic ALV row, DCL F_BKPF_BUK)
+                              ZI_ARCS_OpenItem   (root view entity = one classic ALV row)
                                       │  texts: names, plant names, sales-office text, user, employee
                               ZI_ARCS_OpenItemMaster  (L3: master-data codes, delivery plant, office/route, scope flags)
                                       │
@@ -173,7 +173,6 @@ All amounts are in transaction (document) currency, as in the classic report. Th
 | R14 | Invoice format = `KVGR2:TVV2T-BEZEI` | `L4.InvoiceFormat` |
 | R15 | Rep name = `PA0002-LNAMK FNAMK`; collection specialist name = last name first name | `W_EmployeeName`, `I_User` |
 | R16 | Post-filters: delivery plant, due date, slip category, billing plant | cube/list filter-bar fields `DeliveryPlant`, `NetDueDate`, `DeliverySlipCategory`, `BillingPlant` (same semantic: blank value is excluded once the filter is set) |
-| R17 | Authority check `F_BKPF_BUK` ACTVT 03 | DCL `ZI_ARCS_OpenItem`, inherited by cube and projection |
 | R18 | Selection validations (messages 127/128/115/134/120) | replaced by value helps and standard "no data" state |
 | R19 | GL account shown without conversion exit (MOD-004) | plain `GLAccount` element, no conversion |
 | R20 | Sorted by delivery plant, ship-to | default sort of the list report |
@@ -210,9 +209,9 @@ All amounts are in transaction (document) currency, as in the classic report. Th
 | `ZI_ARCS_OpenItemRaw` | basic | open customer items, signed amount, helper keys | `I_OperationalAcctgDocItem` |
 | `ZI_ARCS_SaNet`, `ZI_ARCS_DocKey` | helper | SA netting / existence | Raw |
 | `ZI_ARCS_OpenItemKeys` (L1), `_Sales` (L2), `_Master` (L3) | composite | derivation layers | see §3 |
-| `ZI_ARCS_OpenItem` (L4) | root view entity | classic ALV row + aging helpers; DCL `ZI_ARCS_OpenItem` | L3 + texts |
-| `ZI_ARCS_OpenItemCube` | #CUBE | dimensions, measures, mandatory filters; DCL inherits | `ZI_ARCS_OpenItem`, `I_CalendarDate` |
-| `ZC_ARCS_OpenItem` + metadata extension + DCL | projection | list report: 41 line-item columns, selection fields, 5 facets | `ZI_ARCS_OpenItem` |
+| `ZI_ARCS_OpenItem` (L4) | root view entity | classic ALV row + aging helpers | L3 + texts |
+| `ZI_ARCS_OpenItemCube` | #CUBE | dimensions, measures, mandatory filters | `ZI_ARCS_OpenItem`, `I_CalendarDate` |
+| `ZC_ARCS_OpenItem` + metadata extension | projection | list report: 41 line-item columns, selection fields, 5 facets | `ZI_ARCS_OpenItem` |
 | `ZUI_ARCS_ANALYTICS` / `ZUI_ARCS_LIST` | service definitions | `ArCurrentStatsAnalytics` / `ArCurrentStats` | |
 | `ZUI_ARCS_ANA_O4` / `ZUI_ARCS_LIST_O4` | service bindings (OData V4 – UI) | created in ADT | |
 | `ZCL_ARCS_RECON` | class | reconciliation (§14) | classic report + L4 |
@@ -272,7 +271,7 @@ Cube-only additions: `FiscalYear`, `AccountingDocumentItem` (keys), `DebitCredit
 
 | Layer | Artifact |
 |---|---|
-| Business object | `ZI_ARCS_OpenItem` — `define root view entity`, read-only; DCL on `F_BKPF_BUK` |
+| Business object | `ZI_ARCS_OpenItem` — `define root view entity`, read-only |
 | Projection | `ZC_ARCS_OpenItem` — `provider contract transactional_query`, `@Search.searchable`, text associations, `@Semantics.amount.currencyCode` |
 | UI | metadata extension: `@UI.lineItem` (41 columns, importance), `@UI.selectionField` (company, payer, bill-to, delivery plant, doc type, posting date, due date, billing plant, slip category, online flags), `@UI.facet` (General, Partners, Plants and Tour, Invoicing, Sales Organisation and People) |
 | Analytics | `ZI_ARCS_OpenItemCube` exposed directly (OData V4 – UI rejects `analytical_query`) |
@@ -295,15 +294,13 @@ OData test URL and publish troubleshooting: `03_rap_service/SERVICE_BINDINGS.md`
 `manifest.json` and `annotation.xml` were generated from one card table, so a card is changed in one place (id, chart type, dimension, measures, header measure).
 
 ## 12. Security
-- **Authorization:** DCL with `pfcg_auth( F_BKPF_BUK, BUKRS, ACTVT = '03' )` on the root entity; cube and projection inherit it; the released source view applies its own DCL as well.
-- **Service access:** role with the launchpad catalog and `S_START` for both service bindings (type `G4BA`), plus the catalog/tile (§13). 
 - **No write path;** no personal data beyond names already visible in the classic report (collection specialist, billing responsible).
 
 ## 13. Deployment
-1. ADT: create objects in package `Z…` in the order **wrappers → Raw/SaNet/DocKey → L1 → L2 → L3 → L4 + DCL → cube + DCL → projection + MDE + DCL → service definitions → bindings** (publish both).
+1. ADT: create objects in package `Z…` in the order **wrappers → Raw/SaNet/DocKey → L1 → L2 → L3 → L4 → cube → projection + MDE → service definitions → bindings** (publish both).
 2. `/IWFND/V4_ADMIN` cache cleanup after every cube change.
 3. VS Code: `npm install`, fill `<host>`, `<client>`, `<package>`, `<transport>` in the yaml files, `npm start` (preview), `npm run deploy`.
-4. `/UI2/SEMOBJ`: `ARCurrentStats`, `ARCurrentStatsList`; Launchpad Designer: catalog, target mappings (id = `sap.app.id`), tiles; PFCG role (catalog + `S_START` for both bindings), transport.
+4. `/UI2/SEMOBJ`: `ARCurrentStats`, `ARCurrentStatsList`; Launchpad Designer: catalog, target mappings (id = `sap.app.id`), tiles; transport.
 5. **BTP / ABAP Cloud variant:** replace the wrapper views with released CDS views, APIs or replicated tables (the only code that changes); deploy the same UI via `mta.yaml` to the HTML5 Application Repository with a destination to the service; PA0002/UDMBPSEGMENTS/DSD data must be replicated or served through released APIs.
 
 ## 14. Test and reconciliation
@@ -325,7 +322,7 @@ Dashboard checks: every card returns data for the default filter; the card heade
 
 | ID | Difference | Reason / effect |
 |---|---|---|
-| D1 | Missing authorization → rows hidden (classic: whole run aborted with a message) | standard CDS access control |
+| D1 | No access control is delivered with this code; classic report's company-code authority check is not replicated | out of scope |
 | D2 | SA netting also looks at invoices outside the chosen posting-date range (classic: only invoices selected by the same criteria) | a cube cannot depend on the user's filter; the SA row is hidden/netted whenever its invoice is open. Differs only for SA/invoice pairs split across the date range |
 | D3 | Due date = released `NetDueDate`, not `DETERMINE_DUE_DATE` | the function module cannot run in CDS. Must be proven equal in test (credit memos with invoice reference are the risk); if not equal, the due-date rule moves into an AMDP or a calculated field |
 | D4 | Billing-plant selection is a post-filter, not a KNVV select filter | only differs for customers whose sales areas have different billing plants |
@@ -355,8 +352,8 @@ Dashboard checks: every card returns data for the default filter; the card heade
 ```
 01_cds_wrappers/   ZI_ARCS_W_*.asddls                (10 wrapper views)
 02_cds_model/      ZI_ARCS_OpenItemRaw, _SaNet, _DocKey, _OpenItemKeys, _OpenItemSales, _OpenItemMaster,
-                   ZI_ARCS_OpenItem (+ .asdcls), ZI_ARCS_OpenItemCube (+ .asdcls)
-03_rap_service/    ZC_ARCS_OpenItem (.asddls .asddlxs .asdcls), ZUI_ARCS_ANALYTICS.srvd, ZUI_ARCS_LIST.srvd, SERVICE_BINDINGS.md
+                   ZI_ARCS_OpenItem, ZI_ARCS_OpenItemCube
+03_rap_service/    ZC_ARCS_OpenItem (.asddls .asddlxs), ZUI_ARCS_ANALYTICS.srvd, ZUI_ARCS_LIST.srvd, SERVICE_BINDINGS.md
 04_ui_app/         Overview Page: webapp/manifest.json, Component.js, annotations/annotation.xml, ext/MainExt.controller.js,
                    i18n/, ui5.yaml, ui5-deploy.yaml, package.json
 05_ui_list_report/ Fiori elements list report (manifest.json, Component.js, i18n)

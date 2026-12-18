@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #CHECK
+@AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'AR Current Status - list report projection'
 @Metadata.allowExtensions: true
 @Search.searchable: true
