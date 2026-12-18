@@ -6,6 +6,7 @@
   <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
   <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
   <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Analytics.xml"><edmx:Include Alias="Analytics" Namespace="com.sap.vocabularies.Analytics.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
   <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Aggregation.V1.xml"><edmx:Include Alias="Aggregation" Namespace="Org.OData.Aggregation.V1"/></edmx:Reference>
   <edmx:DataServices>
     <Schema Namespace="local" xmlns="http://docs.oasis-open.org/odata/ns/edm">
@@ -376,6 +377,34 @@
   </Annotations>
 
   <!-- 2. overview page cards only map properties flagged as measure / dimension -->
+  <!-- filter bar = selection screen of the classic report (S_BUKRS, S_PAYER, S_BILLTO, S_DELPLT, S_BLART, S_BUDAT, S_DUEDAT, S_BILPLT, S_VRSDG, P_OSFLAG) -->
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType">
+    <Annotation Term="UI.SelectionFields">
+      <Collection>
+        <PropertyPath>CompanyCode</PropertyPath>
+        <PropertyPath>PostingDate</PropertyPath>
+        <PropertyPath>Payer</PropertyPath>
+        <PropertyPath>BillToCustomer</PropertyPath>
+        <PropertyPath>DeliveryPlant</PropertyPath>
+        <PropertyPath>DocumentType</PropertyPath>
+        <PropertyPath>NetDueDate</PropertyPath>
+        <PropertyPath>BillingPlant</PropertyPath>
+        <PropertyPath>DeliverySlipAttach</PropertyPath>
+        <PropertyPath>IsOnlineSettlement</PropertyPath>
+      </Collection>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.Container/ArCurrentStatsAnalytics">
+    <Annotation Term="Capabilities.FilterRestrictions">
+      <Record Type="Capabilities.FilterRestrictionsType">
+        <PropertyValue Property="RequiredProperties"><Collection>
+          <PropertyPath>CompanyCode</PropertyPath>
+          <PropertyPath>PostingDate</PropertyPath>
+        </Collection></PropertyValue>
+      </Record>
+    </Annotation>
+  </Annotations>
+
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/OpenAmount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/OverdueAmount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/NotDueAmount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
