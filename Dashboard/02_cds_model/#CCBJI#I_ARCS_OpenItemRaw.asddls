@@ -6,6 +6,10 @@
 // account type D and not cleared.
 define view entity /CCBJI/I_ARCS_OpenItemRaw
   as select from I_OperationalAcctgDocItem as Item
+    left outer to one join I_JournalEntry  as Header
+      on  Header.CompanyCode        = Item.CompanyCode
+      and Header.FiscalYear         = Item.FiscalYear
+      and Header.AccountingDocument = Item.AccountingDocument
 {
   key Item.CompanyCode,
   key Item.FiscalYear,
@@ -15,7 +19,7 @@ define view entity /CCBJI/I_ARCS_OpenItemRaw
       Item.AccountingDocumentType                                   as DocumentType,
       Item.PostingDate,
       Item.DocumentDate,
-      Item.BaselineDueDate                                          as CutoffDate,
+      Item.DueCalculationBaseDate                                   as CutoffDate,
       Item.NetDueDate,
       Item.DebitCreditCode,
       Item.TransactionCurrency,
@@ -28,9 +32,9 @@ define view entity /CCBJI/I_ARCS_OpenItemRaw
       Item.PaymentMethod,
       Item.DocumentItemText                                         as ItemText,
       Item.GLAccount,
-      Item.DocumentReferenceID                                      as ReferenceDocument,
+      Header.DocumentReferenceID                                    as ReferenceDocument,
       // first 10 characters of XBLNR: invoice number for SA/XC/XV items (XBLNR+0(10))
-      cast( substring( Item.DocumentReferenceID, 1, 10 ) as abap.char( 10 ) )
+      cast( substring( Header.DocumentReferenceID, 1, 10 ) as abap.char( 10 ) )
                                                                     as ReferenceDocument10,
       // XREF1 / XREF2 / XREF3 = bill-to / sold-to / ship-to customer
       cast( substring( Item.Reference1IDByBusinessPartner, 1, 10 ) as abap.char( 10 ) )
@@ -52,7 +56,7 @@ define view entity /CCBJI/I_ARCS_OpenItemRaw
                  when Item.AccountingDocumentType = 'SA'
                    or Item.AccountingDocumentType = 'XC'
                    or Item.AccountingDocumentType = 'XV'
-                 then substring( Item.DocumentReferenceID, 1, 10 )
+                 then substring( Header.DocumentReferenceID, 1, 10 )
                  else '' end as abap.char( 10 ) )                   as TourBillingDocument
 }
 where Item.FinancialAccountType         = 'D'
