@@ -18,3 +18,8 @@ server:
             client: "<client>"
     - name: fiori-tools-appreload
       afterMiddleware: compression
+    - name: fiori-tools-preview
+      afterMiddleware: fiori-tools-appreload
+      configuration:
+        flp:
+          theme: sap_horizon
