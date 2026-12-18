@@ -104,7 +104,7 @@ sap.ui.define([
       if (oBar && oBar.setFilterValues) {
         try {
           oBar.setFilterValues("CompanyCode", "EQ", DEFAULT_COMPANY_CODE);
-          oBar.setFilterValues("PostingDate", "BT", DEFAULT_DATE_FROM, ymd(new Date()));
+          oBar.setFilterValues("PostingDate", "BT", [DEFAULT_DATE_FROM, ymd(new Date())]);   // one array argument
           oBar.setFilterValues("IsStandardScope", "EQ", DEFAULT_SCOPE);
           ok = true;
         } catch (e) { ok = false; }                            // filter fields not created yet

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
   <edmx:Reference Uri="/sap/opu/odata4/ccbji/ui_arcs_ana_o4/srvd_a2x/ccbji/ui_arcs_analytics/0001/$metadata">
-    <edmx:Include Namespace="com.sap.gateway.srvd_a2x._ccbji_.ui_arcs_analytics.v0001" Alias="SAP__self"/>
+    <edmx:Include Namespace="com.sap.gateway.srvd_a2x.ccbji.ui_arcs_analytics.v0001" Alias="SAP__self"/>
   </edmx:Reference>
   <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
   <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
@@ -405,17 +405,6 @@
       </Collection>
     </Annotation>
   </Annotations>
-  <Annotations Target="SAP__self.Container/ArCurrentStatsAnalytics">
-    <Annotation Term="Capabilities.FilterRestrictions">
-      <Record Type="Capabilities.FilterRestrictionsType">
-        <PropertyValue Property="RequiredProperties"><Collection>
-          <PropertyPath>CompanyCode</PropertyPath>
-          <PropertyPath>PostingDate</PropertyPath>
-        </Collection></PropertyValue>
-      </Record>
-    </Annotation>
-  </Annotations>
-
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/OpenAmount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/OverdueAmount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/NotDueAmount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
