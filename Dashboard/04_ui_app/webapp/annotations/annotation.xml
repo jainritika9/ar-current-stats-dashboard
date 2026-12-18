@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="/sap/opu/odata4/sap/zui_arcs_ana_o4/srvd/sap/zui_arcs_analytics/0001/$metadata">
+    <edmx:Include Namespace="com.sap.gateway.srvd.zui_arcs_analytics.v0001" Alias="SAP__self"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Analytics.xml"><edmx:Include Alias="Analytics" Namespace="com.sap.vocabularies.Analytics.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Aggregation.V1.xml"><edmx:Include Alias="Aggregation" Namespace="Org.OData.Aggregation.V1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="local" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+
+  <!-- 1. what can be grouped / aggregated (the service does not announce it for an OData V4 - UI binding) -->
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType">
+    <Annotation Term="Aggregation.ApplySupported">
+      <Record Type="Aggregation.ApplySupportedType">
+        <PropertyValue Property="Transformations"><Collection><String>aggregate</String><String>groupby</String><String>filter</String></Collection></PropertyValue>
+        <PropertyValue Property="Rollup" EnumMember="Aggregation.RollupType/None"/>
+        <PropertyValue Property="GroupableProperties"><Collection>
+          <PropertyPath>CompanyCode</PropertyPath>
+          <PropertyPath>FiscalYear</PropertyPath>
+          <PropertyPath>AccountingDocument</PropertyPath>
+          <PropertyPath>AccountingDocumentItem</PropertyPath>
+          <PropertyPath>PostingDate</PropertyPath>
+          <PropertyPath>Payer</PropertyPath>
+          <PropertyPath>PayerName</PropertyPath>
+          <PropertyPath>BillToCustomer</PropertyPath>
+          <PropertyPath>BillToName</PropertyPath>
+          <PropertyPath>SoldToCustomer</PropertyPath>
+          <PropertyPath>SoldToName</PropertyPath>
+          <PropertyPath>ShipToCustomer</PropertyPath>
+          <PropertyPath>ShipToName</PropertyPath>
+          <PropertyPath>DeliveryPlant</PropertyPath>
+          <PropertyPath>DeliveryPlantName</PropertyPath>
+          <PropertyPath>BillingPlant</PropertyPath>
+          <PropertyPath>BillingPlantName</PropertyPath>
+          <PropertyPath>SalesPlant</PropertyPath>
+          <PropertyPath>SalesPlantName</PropertyPath>
+          <PropertyPath>RouteCode</PropertyPath>
+          <PropertyPath>RouteName</PropertyPath>
+          <PropertyPath>DriverCode</PropertyPath>
+          <PropertyPath>DriverName</PropertyPath>
+          <PropertyPath>SalesOffice</PropertyPath>
+          <PropertyPath>SalesOfficeName</PropertyPath>
+          <PropertyPath>SalesRoute</PropertyPath>
+          <PropertyPath>CollectionSpecialist</PropertyPath>
+          <PropertyPath>CollectionSpecialistName</PropertyPath>
+          <PropertyPath>RepEmployee</PropertyPath>
+          <PropertyPath>RepEmployeeName</PropertyPath>
+          <PropertyPath>DocumentType</PropertyPath>
+          <PropertyPath>PaymentMethod</PropertyPath>
+          <PropertyPath>GLAccount</PropertyPath>
+          <PropertyPath>ReferenceDocument</PropertyPath>
+          <PropertyPath>InvoiceSendingMethod</PropertyPath>
+          <PropertyPath>InvoiceFormat</PropertyPath>
+          <PropertyPath>DeliverySlipCategory</PropertyPath>
+          <PropertyPath>DeliverySlipAttach</PropertyPath>
+          <PropertyPath>TransactionCurrency</PropertyPath>
+          <PropertyPath>IsOnlineSettlement</PropertyPath>
+          <PropertyPath>IsStandardScope</PropertyPath>
+          <PropertyPath>NetDueDate</PropertyPath>
+          <PropertyPath>DocumentDate</PropertyPath>
+          <PropertyPath>CutoffDate</PropertyPath>
+          <PropertyPath>DeliveryDate</PropertyPath>
+          <PropertyPath>PostingYearMonth</PropertyPath>
+          <PropertyPath>PostingYearMonthText</PropertyPath>
+          <PropertyPath>DueStatus</PropertyPath>
+          <PropertyPath>DueStatusText</PropertyPath>
+          <PropertyPath>AgingBucket</PropertyPath>
+          <PropertyPath>AgingBucketText</PropertyPath>
+          <PropertyPath>DaysPastDue</PropertyPath>
+        </Collection></PropertyValue>
+        <PropertyValue Property="AggregatableProperties"><Collection>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="OpenAmount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="OverdueAmount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="NotDueAmount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="DebitAmount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="CreditAmount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="Aging1To30Amount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="Aging31To60Amount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="Aging61To90Amount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="AgingOver90Amount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="ItemCount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="OverdueItemCount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="NotDueItemCount"/></Record>
+        </Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="OpenAmount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="OverdueAmount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="NotDueAmount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="DebitAmount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="CreditAmount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="Aging1To30Amount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="Aging31To60Amount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="Aging61To90Amount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="AgingOver90Amount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="ItemCount" String="Edm.Int32"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="OverdueItemCount" String="Edm.Int32"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="NotDueItemCount" String="Edm.Int32"/>
+
+    <!-- arcs_total -->
+    <Annotation Term="UI.Chart" Qualifier="total">
+      <Record Type="UI.ChartDefinitionType">
+        <PropertyValue Property="ChartType" EnumMember="UI.ChartType/Donut"/>
+        <PropertyValue Property="Dimensions"><Collection><PropertyPath>DueStatus</PropertyPath></Collection></PropertyValue>
+        <PropertyValue Property="Measures"><Collection><PropertyPath>OpenAmount</PropertyPath></Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="UI.PresentationVariant" Qualifier="total">
+      <Record Type="UI.PresentationVariantType">
+        <PropertyValue Property="SortOrder"><Collection><Record Type="Common.SortOrderType">
+          <PropertyValue Property="Property" PropertyPath="DueStatus"/>
+          <PropertyValue Property="Descending" Bool="false"/>
+        </Record></Collection></PropertyValue>
+        <PropertyValue Property="Visualizations"><Collection><AnnotationPath>@UI.Chart#total</AnnotationPath></Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="UI.DataPoint" Qualifier="total">
+      <Record Type="UI.DataPointType">
+        <PropertyValue Property="Value" Path="OpenAmount"/>
+        <PropertyValue Property="Criticality" EnumMember="UI.CriticalityType/Neutral"/>
+      </Record>
+    </Annotation>
+    <!-- arcs_aging -->
+    <Annotation Term="UI.Chart" Qualifier="aging">
+      <Record Type="UI.ChartDefinitionType">
+        <PropertyValue Property="ChartType" EnumMember="UI.ChartType/Column"/>
+        <PropertyValue Property="Dimensions"><Collection><PropertyPath>AgingBucket</PropertyPath></Collection></PropertyValue>
+        <PropertyValue Property="Measures"><Collection><PropertyPath>OpenAmount</PropertyPath></Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="UI.PresentationVariant" Qualifier="aging">
+      <Record Type="UI.PresentationVariantType">
+        <PropertyValue Property="SortOrder"><Collection><Record Type="Common.SortOrderType">
+          <PropertyValue Property="Property" PropertyPath="AgingBucket"/>
+          <PropertyValue Property="Descending" Bool="false"/>
+        </Record></Collection></PropertyValue>
+        <PropertyValue Property="Visualizations"><Collection><AnnotationPath>@UI.Chart#aging</AnnotationPath></Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="UI.DataPoint" Qualifier="aging">
+      <Record Type="UI.DataPointType">
+        <PropertyValue Property="Value" Path="OpenAmount"/>
+        <PropertyValue Property="Criticality" EnumMember="UI.CriticalityType/Neutral"/>
+      </Record>
+    </Annotation>
+    <!-- arcs_plant -->
+    <Annotation Term="UI.Chart" Qualifier="plant">
+      <Record Type="UI.ChartDefinitionType">
+        <PropertyValue Property="ChartType" EnumMember="UI.ChartType/ColumnStacked"/>
+        <PropertyValue Property="Dimensions"><Collection><PropertyPath>DeliveryPlant</PropertyPath></Collection></PropertyValue>
+        <PropertyValue Property="Measures"><Collection><PropertyPath>OverdueAmount</PropertyPath><PropertyPath>NotDueAmount</PropertyPath></Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="UI.PresentationVariant" Qualifier="plant">
+      <Record Type="UI.PresentationVariantType">
+        <PropertyValue Property="SortOrder"><Collection><Record Type="Common.SortOrderType">
+          <PropertyValue Property="Property" PropertyPath="DeliveryPlant"/>
+          <PropertyValue Property="Descending" Bool="false"/>
+        </Record></Collection></PropertyValue>
+        <PropertyValue Property="Visualizations"><Collection><AnnotationPath>@UI.Chart#plant</AnnotationPath></Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="UI.DataPoint" Qualifier="plant">
+      <Record Type="UI.DataPointType">
+        <PropertyValue Property="Value" Path="OverdueAmount"/>
+        <PropertyValue Property="Criticality" EnumMember="UI.CriticalityType/Negative"/>
+      </Record>
+    </Annotation>
+    <!-- arcs_collector -->
+    <Annotation Term="UI.Chart" Qualifier="collector">
+      <Record Type="UI.ChartDefinitionType">
+        <PropertyValue Property="ChartType" EnumMember="UI.ChartType/BarStacked"/>
+        <PropertyValue Property="Dimensions"><Collection><PropertyPath>CollectionSpecialist</PropertyPath></Collection></PropertyValue>
+        <PropertyValue Property="Measures"><Collection><PropertyPath>OverdueAmount</PropertyPath><PropertyPath>NotDueAmount</PropertyPath></Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="UI.PresentationVariant" Qualifier="collector">
+      <Record Type="UI.PresentationVariantType">
+        <PropertyValue Property="SortOrder"><Collection><Record Type="Common.SortOrderType">
+          <PropertyValue Property="Property" PropertyPath="CollectionSpecialist"/>
+          <PropertyValue Property="Descending" Bool="false"/>
+        </Record></Collection></PropertyValue>
+        <PropertyValue Property="Visualizations"><Collection><AnnotationPath>@UI.Chart#collector</AnnotationPath></Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="UI.DataPoint" Qualifier="collector">
+      <Record Type="UI.DataPointType">
+        <PropertyValue Property="Value" Path="OverdueAmount"/>
+        <PropertyValue Property="Criticality" EnumMember="UI.CriticalityType/Negative"/>
+      </Record>
+    </Annotation>
+    <!-- arcs_office -->
+    <Annotation Term="UI.Chart" Qualifier="office">
+      <Record Type="UI.ChartDefinitionType">
+        <PropertyValue Property="ChartType" EnumMember="UI.ChartType/Bar"/>
+        <PropertyValue Property="Dimensions"><Collection><PropertyPath>SalesOffice</PropertyPath></Collection></PropertyValue>
+        <PropertyValue Property="Measures"><Collection><PropertyPath>OpenAmount</PropertyPath></Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="UI.PresentationVariant" Qualifier="office">
+      <Record Type="UI.PresentationVariantType">
+        <PropertyValue Property="SortOrder"><Collection><Record Type="Common.SortOrderType">
+          <PropertyValue Property="Property" PropertyPath="SalesOffice"/>
+          <PropertyValue Property="Descending" Bool="false"/>
+        </Record></Collection></PropertyValue>
+        <PropertyValue Property="Visualizations"><Collection><AnnotationPath>@UI.Chart#office</AnnotationPath></Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="UI.DataPoint" Qualifier="office">
+      <Record Type="UI.DataPointType">
+        <PropertyValue Property="Value" Path="OpenAmount"/>
+        <PropertyValue Property="Criticality" EnumMember="UI.CriticalityType/Neutral"/>
+      </Record>
+    </Annotation>
+    <!-- arcs_paymethod -->
+    <Annotation Term="UI.Chart" Qualifier="paymethod">
+      <Record Type="UI.ChartDefinitionType">
+        <PropertyValue Property="ChartType" EnumMember="UI.ChartType/Donut"/>
+        <PropertyValue Property="Dimensions"><Collection><PropertyPath>PaymentMethod</PropertyPath></Collection></PropertyValue>
+        <PropertyValue Property="Measures"><Collection><PropertyPath>OpenAmount</PropertyPath></Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="UI.PresentationVariant" Qualifier="paymethod">
+      <Record Type="UI.PresentationVariantType">
+        <PropertyValue Property="SortOrder"><Collection><Record Type="Common.SortOrderType">
+          <PropertyValue Property="Property" PropertyPath="PaymentMethod"/>
+          <PropertyValue Property="Descending" Bool="false"/>
+        </Record></Collection></PropertyValue>
+        <PropertyValue Property="Visualizations"><Collection><AnnotationPath>@UI.Chart#paymethod</AnnotationPath></Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="UI.DataPoint" Qualifier="paymethod">
+      <Record Type="UI.DataPointType">
+        <PropertyValue Property="Value" Path="OpenAmount"/>
+        <PropertyValue Property="Criticality" EnumMember="UI.CriticalityType/Neutral"/>
+      </Record>
+    </Annotation>
+    <!-- arcs_doctype -->
+    <Annotation Term="UI.Chart" Qualifier="doctype">
+      <Record Type="UI.ChartDefinitionType">
+        <PropertyValue Property="ChartType" EnumMember="UI.ChartType/Column"/>
+        <PropertyValue Property="Dimensions"><Collection><PropertyPath>DocumentType</PropertyPath></Collection></PropertyValue>
+        <PropertyValue Property="Measures"><Collection><PropertyPath>ItemCount</PropertyPath></Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="UI.PresentationVariant" Qualifier="doctype">
+      <Record Type="UI.PresentationVariantType">
+        <PropertyValue Property="SortOrder"><Collection><Record Type="Common.SortOrderType">
+          <PropertyValue Property="Property" PropertyPath="DocumentType"/>
+          <PropertyValue Property="Descending" Bool="false"/>
+        </Record></Collection></PropertyValue>
+        <PropertyValue Property="Visualizations"><Collection><AnnotationPath>@UI.Chart#doctype</AnnotationPath></Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="UI.DataPoint" Qualifier="doctype">
+      <Record Type="UI.DataPointType">
+        <PropertyValue Property="Value" Path="ItemCount"/>
+        <PropertyValue Property="Criticality" EnumMember="UI.CriticalityType/Neutral"/>
+      </Record>
+    </Annotation>
+    <!-- arcs_trend -->
+    <Annotation Term="UI.Chart" Qualifier="trend">
+      <Record Type="UI.ChartDefinitionType">
+        <PropertyValue Property="ChartType" EnumMember="UI.ChartType/Line"/>
+        <PropertyValue Property="Dimensions"><Collection><PropertyPath>PostingYearMonth</PropertyPath></Collection></PropertyValue>
+        <PropertyValue Property="Measures"><Collection><PropertyPath>OpenAmount</PropertyPath></Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="UI.PresentationVariant" Qualifier="trend">
+      <Record Type="UI.PresentationVariantType">
+        <PropertyValue Property="SortOrder"><Collection><Record Type="Common.SortOrderType">
+          <PropertyValue Property="Property" PropertyPath="PostingYearMonth"/>
+          <PropertyValue Property="Descending" Bool="false"/>
+        </Record></Collection></PropertyValue>
+        <PropertyValue Property="Visualizations"><Collection><AnnotationPath>@UI.Chart#trend</AnnotationPath></Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="UI.DataPoint" Qualifier="trend">
+      <Record Type="UI.DataPointType">
+        <PropertyValue Property="Value" Path="OpenAmount"/>
+        <PropertyValue Property="Criticality" EnumMember="UI.CriticalityType/Neutral"/>
+      </Record>
+    </Annotation>
+  </Annotations>
+
+  <!-- repeat ApplySupported + CustomAggregate on the entity set -->
+  <Annotations Target="SAP__self.Container/ArCurrentStatsAnalytics">
+    <Annotation Term="Aggregation.ApplySupported">
+      <Record Type="Aggregation.ApplySupportedType">
+        <PropertyValue Property="Transformations"><Collection><String>aggregate</String><String>groupby</String><String>filter</String></Collection></PropertyValue>
+        <PropertyValue Property="Rollup" EnumMember="Aggregation.RollupType/None"/>
+        <PropertyValue Property="GroupableProperties"><Collection>
+          <PropertyPath>CompanyCode</PropertyPath>
+          <PropertyPath>FiscalYear</PropertyPath>
+          <PropertyPath>AccountingDocument</PropertyPath>
+          <PropertyPath>AccountingDocumentItem</PropertyPath>
+          <PropertyPath>PostingDate</PropertyPath>
+          <PropertyPath>Payer</PropertyPath>
+          <PropertyPath>PayerName</PropertyPath>
+          <PropertyPath>BillToCustomer</PropertyPath>
+          <PropertyPath>BillToName</PropertyPath>
+          <PropertyPath>SoldToCustomer</PropertyPath>
+          <PropertyPath>SoldToName</PropertyPath>
+          <PropertyPath>ShipToCustomer</PropertyPath>
+          <PropertyPath>ShipToName</PropertyPath>
+          <PropertyPath>DeliveryPlant</PropertyPath>
+          <PropertyPath>DeliveryPlantName</PropertyPath>
+          <PropertyPath>BillingPlant</PropertyPath>
+          <PropertyPath>BillingPlantName</PropertyPath>
+          <PropertyPath>SalesPlant</PropertyPath>
+          <PropertyPath>SalesPlantName</PropertyPath>
+          <PropertyPath>RouteCode</PropertyPath>
+          <PropertyPath>RouteName</PropertyPath>
+          <PropertyPath>DriverCode</PropertyPath>
+          <PropertyPath>DriverName</PropertyPath>
+          <PropertyPath>SalesOffice</PropertyPath>
+          <PropertyPath>SalesOfficeName</PropertyPath>
+          <PropertyPath>SalesRoute</PropertyPath>
+          <PropertyPath>CollectionSpecialist</PropertyPath>
+          <PropertyPath>CollectionSpecialistName</PropertyPath>
+          <PropertyPath>RepEmployee</PropertyPath>
+          <PropertyPath>RepEmployeeName</PropertyPath>
+          <PropertyPath>DocumentType</PropertyPath>
+          <PropertyPath>PaymentMethod</PropertyPath>
+          <PropertyPath>GLAccount</PropertyPath>
+          <PropertyPath>ReferenceDocument</PropertyPath>
+          <PropertyPath>InvoiceSendingMethod</PropertyPath>
+          <PropertyPath>InvoiceFormat</PropertyPath>
+          <PropertyPath>DeliverySlipCategory</PropertyPath>
+          <PropertyPath>DeliverySlipAttach</PropertyPath>
+          <PropertyPath>TransactionCurrency</PropertyPath>
+          <PropertyPath>IsOnlineSettlement</PropertyPath>
+          <PropertyPath>IsStandardScope</PropertyPath>
+          <PropertyPath>NetDueDate</PropertyPath>
+          <PropertyPath>DocumentDate</PropertyPath>
+          <PropertyPath>CutoffDate</PropertyPath>
+          <PropertyPath>DeliveryDate</PropertyPath>
+          <PropertyPath>PostingYearMonth</PropertyPath>
+          <PropertyPath>PostingYearMonthText</PropertyPath>
+          <PropertyPath>DueStatus</PropertyPath>
+          <PropertyPath>DueStatusText</PropertyPath>
+          <PropertyPath>AgingBucket</PropertyPath>
+          <PropertyPath>AgingBucketText</PropertyPath>
+          <PropertyPath>DaysPastDue</PropertyPath>
+        </Collection></PropertyValue>
+        <PropertyValue Property="AggregatableProperties"><Collection>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="OpenAmount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="OverdueAmount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="NotDueAmount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="DebitAmount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="CreditAmount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="Aging1To30Amount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="Aging31To60Amount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="Aging61To90Amount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="AgingOver90Amount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="ItemCount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="OverdueItemCount"/></Record>
+          <Record Type="Aggregation.AggregatablePropertyType"><PropertyValue Property="Property" PropertyPath="NotDueItemCount"/></Record>
+        </Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="OpenAmount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="OverdueAmount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="NotDueAmount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="DebitAmount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="CreditAmount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="Aging1To30Amount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="Aging31To60Amount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="Aging61To90Amount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="AgingOver90Amount" String="Edm.Decimal"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="ItemCount" String="Edm.Int32"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="OverdueItemCount" String="Edm.Int32"/>
+    <Annotation Term="Aggregation.CustomAggregate" Qualifier="NotDueItemCount" String="Edm.Int32"/>
+  </Annotations>
+
+  <!-- 2. overview page cards only map properties flagged as measure / dimension -->
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/OpenAmount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/OverdueAmount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/NotDueAmount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DebitAmount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/CreditAmount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/Aging1To30Amount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/Aging31To60Amount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/Aging61To90Amount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/AgingOver90Amount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/ItemCount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/OverdueItemCount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/NotDueItemCount"><Annotation Term="Analytics.Measure" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/CompanyCode"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/FiscalYear"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/AccountingDocument"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/AccountingDocumentItem"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/PostingDate"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/Payer"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/PayerName"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/BillToCustomer"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/BillToName"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/SoldToCustomer"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/SoldToName"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/ShipToCustomer"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/ShipToName"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DeliveryPlant"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DeliveryPlantName"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/BillingPlant"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/BillingPlantName"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/SalesPlant"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/SalesPlantName"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/RouteCode"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/RouteName"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DriverCode"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DriverName"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/SalesOffice"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/SalesOfficeName"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/SalesRoute"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/CollectionSpecialist"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/CollectionSpecialistName"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/RepEmployee"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/RepEmployeeName"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DocumentType"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/PaymentMethod"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/GLAccount"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/ReferenceDocument"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/InvoiceSendingMethod"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/InvoiceFormat"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DeliverySlipCategory"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DeliverySlipAttach"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/TransactionCurrency"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/IsOnlineSettlement"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/IsStandardScope"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/NetDueDate"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DocumentDate"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/CutoffDate"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DeliveryDate"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/PostingYearMonth"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/PostingYearMonthText"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DueStatus"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DueStatusText"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/AgingBucket"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/AgingBucketText"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DaysPastDue"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

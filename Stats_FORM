@@ -1,0 +1,2159 @@
+************************************************************************
+* Program Name      : /CCEJ/RDFIARR_AR_CURRENT_STATS                   *
+* Program Title     : Report Program for AR current status list        *
+* Program Type      : Executable program                               *
+* Program Desc.     : At the time of DSD list up all of account        *
+*                     receivable open item current status document     *
+* Date              : 29 April 2017                                    *
+* Author            : Shikha Sharma                                    *
+* Transport Number  : MCRK9A0HAT                                       *
+* RICEF ID /Gap     : Gap 3890                                         *
+* Release           : June Monthly '2017                               *
+*----------------------------------------------------------------------*
+*       =========== MODIFICATION LOG ===========                       *
+*&---------------------------------------------------------------------*
+* Mod No.            : 001                                             *
+* Date               : 04th July 2017                                  *
+* Author             : Kundan Kumar                                    *
+* Change Reference   : 8000024643                                      *
+* Transport Number   : MCRK9A0PU1                                      *
+* Change Description : Defect 3552-CR to add 4 new fields(Sales Office,*
+*                      Sales office name,Sales route, GL account code) *
+*                      in existing AR status list report.              *
+*&---------------------------------------------------------------------*
+* Mod No.           : MOD-002                                          *
+* Date              : 24-Aug-2017                                      *
+* Author            : Kundan-S204711                                   *
+* Change Reference  : 8000025474                                       *
+* Transport Number  : MCRK9A0W5K                                       *
+* Change Request    : Defect#3640/Defect#3641                          *
+* Change Description: Add sold to customer and description in output   *
+*                     Populate route code,driver code for doc types    *
+*                     XC and XV.                                       *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-003                                          *
+* Date              : 15-Nov-2017                                      *
+* Author            : Monica-S172466                                   *
+* Change Reference  : 2000018535                                       *
+* Transport Number  : DCRK9A15P5                                       *
+* Change Request    : Defect#4368                                      *
+* Change Description: Change logic for picking reference field from    *
+*table VBAk to VBKD                                                    *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-004                                          *
+* Date              : 14-Apr-2020                                      *
+* Author            : Kundan-S204711                                   *
+* Change Reference  : 8000004967                                       *
+* Transport Number  : MJRK906857                                       *
+* Change Request    : Defect 9000007756                                *
+* Change Description: GL account Code not displaying fully in output   *
+*                     file when processing in batch mode.              *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-005                                          *
+* Date              : 12-Oct-2023                                      *
+* Author            : Titash Roy <EJX9004357>                          *
+* Change Reference  : 8000014318                                       *
+* Transport Number  : MJRK923680                                       *
+* Change Request    : Defect 9000023573                                *
+* Change Description: Data extraction based on Online settlement Flag. *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-006                                          *
+* Date              : 05-Aug-2026                                      *
+* Author            : AI-assisted optimization pass                    *
+* Change Reference  : S4_Code_Optimizations_AR_CURRENT_STATS.docx      *
+* Transport Number  : <to be assigned by developer>                    *
+* Change Description: S/4HANA performance review + one correctness    *
+*                     fix.                                             *
+*                                                                       *
+*  BUG FIX (this is very likely the runtime error being investigated):*
+*  F_GET_RAHD had a SELECT ... FOR ALL ENTRIES IN l_i_vbak_tmp against *
+*  TVKBT with NO "IF l_i_vbak_tmp IS NOT INITIAL" guard - the only FAE *
+*  select in the whole program missing that check (every other FAE    *
+*  select in this include already has one). When I_VBAK is empty      *
+*  (a normal case - PERFORM f_get_rahd is called unconditionally even *
+*  when no VBRP/VBAK rows were found), the driver table is empty and  *
+*  ABAP's FOR ALL ENTRIES drops the WHERE restriction entirely instead*
+*  of returning zero rows, which can select the whole TVKBT table or  *
+*  cause a runtime dump. Fixed by adding the missing guard - see       *
+*  F_GET_RAHD below (search ++BUGFIX MOD-006).                        *
+*                                                                       *
+*  PERFORMANCE CHANGES tried in this pass, all since reverted (see    *
+*  MOD-007/MOD-008 below) after causing runtime/syntax errors when     *
+*  tested: HASHED/SORTED table types for various look-up tables, and   *
+*  a header-hashed-map rewrite of F_READ_VBAK. None of that remains -  *
+*  every internal table is a plain STANDARD TABLE again.               *
+*                                                                       *
+*  The following two changes from the original pass are NOT table-type*
+*  related, never caused an error, and are still in place:            *
+*  - F_GET_DATA's customer-collection loop skips XREF1/XREF2/XREF3     *
+*    when they are initial, instead of appending blank rows that      *
+*    would otherwise inflate/no-op the KNA1 lookup.                    *
+*  - CDS/AMDP and further DB pushdown (optimization doc recs #8/#9)    *
+*    were intentionally NOT applied - they need the target system's    *
+*    released CDS view names confirmed in SE11/SE80 first.             *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-007                                          *
+* Date              : 06-Aug-2026                                      *
+* Author            : AI-assisted optimization pass                    *
+* Change Reference  : Follow-up to MOD-006                             *
+* Transport Number  : <to be assigned by developer>                    *
+* Change Description: I_KNVV, I_KNB1, I_RAHD, I_VBRP, I_VBAK, I_VBKD,  *
+*                     I_RAHD_SP and I_TVKBT were declared as SORTED    *
+*                     tables under MOD-006; this caused a runtime      *
+*                     error when tested, so all 8 were reverted back   *
+*                     to plain STANDARD TABLE.                         *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-008                                          *
+* Date              : 06-Aug-2026                                      *
+* Author            : AI-assisted optimization pass                    *
+* Change Reference  : Follow-up to MOD-006/MOD-007                     *
+* Transport Number  : <to be assigned by developer>                    *
+* Change Description: I_KNA1, I_LIKP, I_T053B and I_T053W were also    *
+*                     declared as HASHED tables under MOD-006, and     *
+*                     GT_VBKD_HDR (a new HASHED table) was added to    *
+*                     let F_READ_VBAK replace a nested LOOP AT i_vbkd  *
+*                     WHERE vbeln = ... with a single hashed READ      *
+*                     TABLE. Both caused this syntax error when        *
+*                     tested: "Explicit or implicit index operations   *
+*                     cannot be used on tables with types 'HASHED      *
+*                     TABLE'... addition 'TABLE' was not specified".   *
+*                     All 4 tables are reverted to plain STANDARD      *
+*                     TABLE with their original SORT + READ TABLE ...  *
+*                     BINARY SEARCH pattern; GT_VBKD_HDR is removed    *
+*                     entirely and F_READ_VBAK is back to the original *
+*                     nested LOOP AT i_vbkd WHERE vbeln = ... . Every  *
+*                     internal table in this program is now a plain    *
+*                     STANDARD TABLE, exactly as in the original       *
+*                     version. Only two changes remain from MOD-006:   *
+*                     the F_GET_RAHD bug fix and the F_GET_DATA blank- *
+*                     XREF guards (see MOD-006 note above) - neither   *
+*                     touches a table type.                            *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-009                                          *
+* Date              : 06-Aug-2026                                      *
+* Author            : AI-assisted optimization pass                    *
+* Change Reference  : Log_CCEJ_RDFIARR_AR_CURRENT_STATS.xlsx (ST05 SQL *
+*                     trace of an actual run)                          *
+* Transport Number  : <to be assigned by developer>                    *
+* Change Description: Analyzed the supplied SQL trace to find the      *
+*                     actual runtime hot spots (as opposed to guessing *
+*                     from the code alone). Findings, ranked by        *
+*                     execution duration:                              *
+*                                                                       *
+*  #1 BSID main SELECT in F_GET_DATA - 291ms, 1.09 GB peak memory, the *
+*     single biggest cost in the trace, but only 4164 rows returned.   *
+*     The trace's pushed-down WHERE only had BUKRS + BUDAT - S_PAYER   *
+*     (obligatory) was not restricting anything in this particular     *
+*     run, so BSID (an open-items table that can be huge) was scanned  *
+*     by company code + a single posting date only. The SELECT already*
+*     only fetches the ~20 fields it needs (no SELECT *), so there is  *
+*     no ABAP-level fix available here - this is a data-volume /       *
+*     selection-screen-usage / DB-index question, not a coding defect.*
+*     Recommend: (a) test/run with a narrower S_PAYER range where      *
+*     possible, (b) ask Basis/DBA to confirm BSID has a secondary      *
+*     index covering (MANDT, BUKRS, BUDAT) on this system.             *
+*                                                                       *
+*  #2 /CCEJ/TZKTSD0005 SELECT in F_GET_DATA - 213ms and 1.27 MILLION   *
+*     rows fetched (by far the largest row count of any SELECT in the  *
+*     program) to populate a table that is only ever binary-searched   *
+*     against a few thousand BSID payer KUNNR values later in this     *
+*     same form. ZKZONLINEFLG alone is not selective. This WAS a real, *
+*     fixable inefficiency - fixed below by adding an AND ZKZDCBUKRS   *
+*     IN S_BUKRS restriction (search ++PERF MOD-009 below).            *
+*                                                                       *
+*  #3 KNVV SELECT in F_GET_PLANTDATA - unremarkable duration (44ms)    *
+*     but disproportionate memory (37 MB for 5762 rows, vs. ~1MB for a *
+*     similar row count elsewhere). Likely explained by KNVV's natural *
+*     multi-row-per-customer cardinality (multiple sales areas) being  *
+*     materialized and DISTINCT-ed by the FOR ALL ENTRIES/DISTINCT     *
+*     translation before collapsing to the final row count - no safe  *
+*     ABAP-level fix identified; noted for awareness only.             *
+*                                                                       *
+*  All other SELECTs in the trace (VBKD, VBRP, KNA1, VBRK, VBAK, KNB1, *
+*  LIKP, /DSD/HH_RAHD, /CCEJ/TZKTFI0001, /CCEJ/TZKTSD0004, PA0002,     *
+*  UDMBPSEGMENTS, TVARVC) were all under 12ms and scale with normal    *
+*  document/customer volume - no issues found.                        *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-010                                          *
+* Date              : 06-Aug-2026                                      *
+* Author            : AI-assisted optimization pass                    *
+* Change Reference  : AR_CURRENT_STATS_AMDP_Implementation_Guide.docx   *
+*                     Phase 1 ("Quick ABAP Fixes")                     *
+* Transport Number  : <to be assigned by developer>                    *
+* Change Description: Two pure-ABAP fixes flagged by a separate        *
+*                     profiling run referenced in the implementation   *
+*                     guide (a nested-loop cost of ~330s for F_READ_   *
+*                     VBAK, and ~82,000 BAPI_USER_GET_DETAIL calls):   *
+*                                                                       *
+*  1. F_READ_VBAK's nested LOOP AT i_vbkd WHERE vbeln = ... (executed  *
+*     once per output row) is replaced by a single READ TABLE ...      *
+*     BINARY SEARCH against a header-level map (GT_VBKD_HDR, first     *
+*     non-initial IHREZ per VBELN) built once in F_GET_DATA.           *
+*     GT_VBKD_HDR is a plain STANDARD TABLE, not HASHED - the HASHED   *
+*     variant of this exact idea (MOD-006) failed to compile in this   *
+*     system (MOD-008), so this pass deliberately reuses only the      *
+*     STANDARD TABLE + BINARY SEARCH idiom already proven throughout   *
+*     this program.                                                    *
+*  2. BAPI_USER_GET_DETAIL (called once per row to resolve the         *
+*     collection specialist's display name) is now called at most      *
+*     once per distinct username - results are cached in the new       *
+*     I_USER_BUFFER table and reused on repeat rows for the same user. *
+*                                                                       *
+*  Both changes are pure ABAP, additive (new table + new IF branch),   *
+*  and preserve exact existing output - same due-date/user-name        *
+*  values, just computed without redundant work.                       *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-011                                          *
+* Date              : 06-Aug-2026                                      *
+* Author            : AI-assisted optimization pass                    *
+* Change Reference  : AR_CURRENT_STATS_AMDP_Implementation_Guide.docx   *
+*                     Phase 2 ("AMDP Push-Down")                       *
+* Transport Number  : <to be assigned by developer>                    *
+* Change Description: No changes to THIS include's live code path.     *
+*                     The guide's Phase 2 (a new AMDP class pushing    *
+*                     the BSID/VBRP/VBKD join into HANA) is delivered  *
+*                     as a separate new file, NEW_CCEJ_CL_AR_CURRENT_  *
+*                     STATS_AMDP, plus a caller example in             *
+*                     AMDP_CALLER_SNIPPET_F_GET_DATA_AMDP.txt.         *
+*                     Deliberately NOT pasted into this include: the   *
+*                     example caller form references DDIC range table *
+*                     types (/CCEJ/TT_BUKRS_RANGE etc.) that do not    *
+*                     exist anywhere in this program and have not been *
+*                     confirmed to exist on the target system - adding *
+*                     a form that references an undefined type would   *
+*                     make this WHOLE INCLUDE fail to activate, not    *
+*                     just that one form. See the class file's header  *
+*                     for the prerequisites that must be met first.    *
+*----------------------------------------------------------------------*
+*&---------------------------------------------------------------------*
+*&  Include           /CCEJ/RDFIARR_AR_CURSTAT_FORM
+*&---------------------------------------------------------------------*
+*&---------------------------------------------------------------------*
+*&      Form  F_CLEAR_GLOBAL_DATA
+*&---------------------------------------------------------------------*
+*       Clear Global Data
+*----------------------------------------------------------------------*
+
+FORM f_clear_global_data .
+  CLEAR : i_final,
+          i_fieldcat,
+          i_bsid,
+          i_knvv,
+          i_kna1,
+          i_vbrk,
+          i_likp,
+          i_sitecode,
+          gt_vbkd_hdr,     "++PERF MOD-010
+          i_user_buffer,   "++PERF MOD-010
+          g_r_range.
+ENDFORM.                    " F_CLEAR_GLOBAL_DATA
+*&---------------------------------------------------------------------*
+*&      Form  F_AUTHORITY_CHECK
+*&---------------------------------------------------------------------*
+*       Check Authorization for fields
+*----------------------------------------------------------------------*
+
+FORM f_authority_check .
+
+  DATA  : l_i_bukrs TYPE STANDARD TABLE OF ty_bukrs.
+
+  FIELD-SYMBOLS:  <l_wa_bukrs> TYPE ty_bukrs.
+
+  IF s_bukrs IS NOT INITIAL.
+* fetch company code
+    SELECT  bukrs
+            FROM t001
+            INTO TABLE l_i_bukrs
+            WHERE	bukrs IN s_bukrs.
+
+    IF NOT sy-subrc IS INITIAL.
+      "Please enter the valid Company Code
+      MESSAGE i094 DISPLAY LIKE c_error.
+      LEAVE LIST-PROCESSING.
+    ELSE.
+
+" *****Code Remediation changes S4 2025_1_A Conversion **begin of change by EJX9007359 04.06.2026 for ATC
+* SORT L_I_BUKRS .
+SORT L_I_BUKRS .
+" *****Code Remediation changes S4 2025_1_A Conversion **end of change by EJX9007359 04.06.2026 for ATC
+      LOOP AT l_i_bukrs ASSIGNING <l_wa_bukrs>.
+*Authorization check for Company code
+        AUTHORITY-CHECK OBJECT c_object
+                            ID c_bukrs FIELD <l_wa_bukrs>-bukrs
+                            ID c_activity FIELD c_display.
+        IF sy-subrc NE 0.
+* No authorization for company code
+          MESSAGE i001 WITH <l_wa_bukrs>-bukrs
+                       DISPLAY LIKE c_error.
+          LEAVE LIST-PROCESSING.
+        ENDIF.
+      ENDLOOP.
+
+    ENDIF.
+  ENDIF.
+
+
+ENDFORM.                    " F_AUTHORITY_CHECK
+*&---------------------------------------------------------------------*
+*&      Form  F_GET_DATA
+*&---------------------------------------------------------------------*
+*       Extract header/item data to be displayed on report
+*----------------------------------------------------------------------*
+FORM f_get_data .
+***** Begin of change MOD-005 | EJX9004357*****
+  TYPES: BEGIN OF ty_tzktsd0005,
+        zkzfustorcd TYPE /ccej/zkzfustorcd,
+        zkzdcbukrs TYPE /ccej/zkzdcbukrs,
+        zkzonlineflg TYPE /ccbji/zkzonlineflg,
+        END OF ty_tzktsd0005.
+***** End of change MOD-005 | EJX9004357*****
+*local field symbol/workarea/internal table
+  FIELD-SYMBOLS : <l_fs_bsid> TYPE ty_bsid."header data
+  DATA: l_wa_kunnr  TYPE ty_kunnr,
+        l_r_bukrs   TYPE RANGE OF bukrs,
+        l_r_tour    TYPE RANGE OF /dsd/hh_tour_id,
+        l_wa_tour   LIKE LINE OF l_r_tour,
+        l_wa_blart  LIKE LINE OF g_r_blart,
+        l_i_kunnr   TYPE STANDARD TABLE OF ty_kunnr,
+*        l_i_kunnr1  TYPE STANDARD TABLE OF ty_kunnr,
+        l_wa_bukrs  LIKE LINE OF l_r_bukrs,
+        l_i_tmp2    TYPE STANDARD TABLE OF ty_bsid,"Temp table for BSID
+        l_i_bsid    TYPE STANDARD TABLE OF ty_bsid,
+        l_i_vbrp_tmp TYPE STANDARD TABLE OF ty_vbrp,"Tmp table for VBRP
+        l_wa_tmp2   TYPE ty_bsid,
+        l_i_rahd_tmp TYPE STANDARD TABLE OF ty_rahd,"temp table
+        l_i_rahd_sp TYPE STANDARD TABLE OF ty_rahd_sp,
+        l_i_posnr   TYPE STANDARD TABLE OF selopt,"Range for POSNR
+        l_wa_posnr  TYPE selopt,"work area for POSNR
+***** Begin of change MOD-005 | EJX9004357*****
+         l_i_kna1 TYPE STANDARD TABLE OF ty_kna1,
+         l_i_tzktsd0005 TYPE STANDARD TABLE OF ty_tzktsd0005,
+         l_i_tvarvc TYPE TABLE OF selopt.
+***** End of change MOD-005 | EJX9004357*****
+  DATA: l_wa_vbkd_hdr TYPE ty_vbkd_hdr. "++PERF MOD-010, header map build
+  FIELD-SYMBOLS: <l_fs_rahd> TYPE ty_rahd,"To read RAHD
+                 <l_fs_rahd_sp> TYPE ty_rahd_sp,"Field symbol
+                 <l_fs_tzktsd0005> TYPE ty_tzktsd0005, "++MOD-005
+                 <l_fs_kna1> TYPE ty_kna1, "++MOD-005
+                 <l_fs_vbkd> TYPE ty_vbkd. "++PERF MOD-010, header map build
+
+  CONSTANTS: l_c_posnr  TYPE posnr  VALUE '000001',"line item
+             l_c_posnr1 TYPE posnr VALUE '000010',"line item
+             l_c_blart  TYPE blart VALUE 'SA',"Doc. type SA
+             l_c_empid  TYPE blart VALUE 'XE',"Doc. type XE
+             l_c_pay    TYPE blart VALUE 'ZX',"Doc. type SA
+             l_c_sett   TYPE blart VALUE 'ZY',"Doc. type SA
+             l_c_tvarvc TYPE rvari_vnam VALUE '/CCBJI/RTR_KTOKD_ONLINEFLAG'. "Tvarvc for ktokd ++MOD-005
+
+* clear tables
+  CLEAR: i_final,
+         i_bsid,
+         l_i_kunnr,
+*         l_i_kunnr1,
+         l_r_bukrs.
+
+* Populate document type range for FSV
+  CLEAR: l_wa_blart.
+  l_wa_blart-sign = c_sign.
+  l_wa_blart-option = c_option.
+  l_wa_blart-low = l_c_empid."Doc type XE
+  APPEND l_wa_blart TO g_r_blart.
+  CLEAR: l_wa_blart.
+
+  CLEAR: l_wa_blart.
+  l_wa_blart-sign = c_sign.
+  l_wa_blart-option = c_option.
+  l_wa_blart-low = l_c_pay."Doc type ZX
+  APPEND l_wa_blart TO g_r_blart.
+  CLEAR: l_wa_blart.
+
+  CLEAR: l_wa_blart.
+  l_wa_blart-sign = c_sign.
+  l_wa_blart-option = c_option.
+  l_wa_blart-low = l_c_sett."Doc type ZY
+  APPEND l_wa_blart TO g_r_blart.
+  CLEAR: l_wa_blart.
+
+*******Begin of change MOD-005 | EJX9004357*********
+* ++PERF MOD-009: added "AND zkzdcbukrs IN s_bukrs" - the SQL trace in
+* Log_CCEJ_RDFIARR_AR_CURRENT_STATS.xlsx shows this SELECT was the
+* single biggest fixable cost in the whole program: 213ms and 1.27
+* MILLION rows fetched (vs. a few thousand for every other select in
+* this report), even though the result is only ever binary-searched
+* against BSID's payer KUNNR (a few thousand values at most) further
+* down in this form. ZKZONLINEFLG alone is not selective (most rows
+* in this table have it blank), so without a company-code filter this
+* was pulling in almost the entire table. ZKZDCBUKRS is this table's
+* own company-code key field and the report is already fully scoped
+* to S_BUKRS (the same range used to filter BSID itself two SELECTs
+* below), so this filter is safe and narrows the result to only the
+* company codes actually being reported on.
+  SELECT zkzfustorcd zkzdcbukrs zkzonlineflg
+   FROM /ccej/tzktsd0005
+   INTO TABLE l_i_tzktsd0005
+   WHERE zkzonlineflg EQ s_osflag-low
+     AND zkzdcbukrs IN s_bukrs.
+  IF sy-subrc IS INITIAL.
+    SORT l_i_tzktsd0005 BY zkzfustorcd.
+  ENDIF.
+  SELECT sign
+          opti
+          low
+          high
+          FROM tvarvc
+          INTO TABLE l_i_tvarvc
+    WHERE name = l_c_tvarvc.
+  IF sy-subrc IS NOT INITIAL.
+    CLEAR l_i_tvarvc.
+  ENDIF.
+*******End of change MOD-005 | EJX9004357*********
+*  get accounting header data
+  SELECT  bukrs
+          kunnr
+          belnr
+          budat
+          bldat
+          cpudt
+          xblnr
+          blart
+          shkzg
+          wrbtr
+          sgtxt
+          saknr  "++MOD-001
+          zfbdt
+          zterm
+          zbd1t
+          zbd2t
+          zbd3t
+          zlsch
+          rebzg
+          xref1
+          xref2 "++MOD-002
+          xref3
+          FROM bsid
+          INTO TABLE i_bsid
+          WHERE bukrs IN s_bukrs
+          AND kunnr IN s_payer
+          AND budat IN s_budat
+          AND blart IN s_blart
+          AND xref1 IN s_billto.
+  IF sy-subrc IS INITIAL AND i_bsid IS NOT INITIAL.
+* populate customer value in an internal table
+    LOOP AT i_bsid ASSIGNING <l_fs_bsid>.
+      CLEAR l_wa_kunnr."clear workarea
+      l_wa_kunnr-kunnr = <l_fs_bsid>-kunnr."customer
+      APPEND l_wa_kunnr TO l_i_kunnr.
+* ++PERF MOD-006: skip blank XREF1/XREF2/XREF3 instead of appending an
+* empty KUNNR (see optimization doc recommendation #3) - avoids
+* useless rows in the later KNA1 lookup driver table.
+      IF <l_fs_bsid>-xref1 IS NOT INITIAL.
+        CLEAR l_wa_kunnr."clear workarea
+        "Business partner reference key
+        l_wa_kunnr-kunnr = <l_fs_bsid>-xref1.
+        APPEND l_wa_kunnr TO l_i_kunnr.
+*      APPEND l_wa_kunnr TO l_i_kunnr1.
+      ENDIF.
+* Begin of changes by S204711 for defect 3640     MOD-002
+      IF <l_fs_bsid>-xref2 IS NOT INITIAL.
+        CLEAR: l_wa_kunnr.
+        l_wa_kunnr-kunnr = <l_fs_bsid>-xref2.
+        APPEND l_wa_kunnr TO l_i_kunnr.
+      ENDIF.
+* End of changes by S204711 for defect 3640     MOD-002
+      IF <l_fs_bsid>-xref3 IS NOT INITIAL.
+        CLEAR l_wa_kunnr."clear workarea
+        l_wa_kunnr-kunnr = <l_fs_bsid>-xref3.
+        APPEND l_wa_kunnr TO l_i_kunnr.
+      ENDIF.
+      CLEAR l_wa_kunnr.
+*      APPEND l_wa_kunnr TO l_i_kunnr1.
+
+* get company code in table
+      CLEAR l_wa_bukrs."clear workarea
+      l_wa_bukrs-sign = c_sign.
+      l_wa_bukrs-option = c_option.
+      l_wa_bukrs-low = <l_fs_bsid>-bukrs."company code
+      APPEND l_wa_bukrs TO l_r_bukrs.
+
+      l_wa_tmp2-belnr = <l_fs_bsid>-belnr.
+      APPEND l_wa_tmp2 TO l_i_tmp2.
+      CLEAR l_wa_tmp2.
+
+      l_wa_tmp2-belnr = <l_fs_bsid>-xblnr+0(10).
+      APPEND l_wa_tmp2 TO l_i_tmp2.
+      CLEAR l_wa_tmp2.
+      IF <l_fs_bsid>-blart IN g_r_blart.
+* get Tour id using xblnr
+        CLEAR l_wa_tour."clear workarea
+        l_wa_tour-sign = c_sign.
+        l_wa_tour-option = c_option.
+        CONCATENATE c_tour <l_fs_bsid>-xblnr
+                INTO l_wa_tour-low.
+        APPEND l_wa_tour TO l_r_tour.
+        CLEAR: l_wa_tour.
+      ENDIF.
+* Populate the internal table for doc type SA
+      IF <l_fs_bsid>-blart = l_c_blart.
+        APPEND <l_fs_bsid> TO i_data.
+      ENDIF.
+    ENDLOOP.
+    DELETE i_bsid WHERE blart EQ l_c_blart.
+    APPEND LINES OF i_data TO i_bsid.
+    SORT l_i_tmp2 BY belnr .
+    DELETE ADJACENT DUPLICATES FROM l_i_tmp2 COMPARING belnr.
+* Begin of changes by S204711 for defect 3640     MOD-002
+* Fetch all line items to consider return deliveries also
+**Prepare range for POSNR value to get data from VBRP.
+*    l_wa_posnr-sign     = c_sign.
+*    l_wa_posnr-option   = c_option.
+*    l_wa_posnr-low      = l_c_posnr.
+*    APPEND l_wa_posnr TO l_i_posnr.
+*    CLEAR  l_wa_posnr .
+*
+*    l_wa_posnr-sign     = c_sign.
+*    l_wa_posnr-option   = c_option.
+*    l_wa_posnr-low      = l_c_posnr1.
+*    APPEND l_wa_posnr TO l_i_posnr.
+*    CLEAR  l_wa_posnr.
+* End of changes by S204711 for defect 3640     MOD-002
+    IF l_i_tmp2[] IS NOT INITIAL.
+      SELECT vbeln
+             posnr
+             aubel
+        FROM vbrp
+        INTO TABLE i_vbrp
+         FOR ALL ENTRIES IN l_i_tmp2
+         WHERE vbeln EQ l_i_tmp2-belnr.
+      IF sy-subrc IS INITIAL.
+*  If data is found then keep the unique entries
+        l_i_vbrp_tmp[] = i_vbrp[].
+        SORT l_i_vbrp_tmp BY aubel .
+        DELETE ADJACENT DUPLICATES FROM l_i_vbrp_tmp COMPARING aubel.
+      ENDIF.
+*	Get visit list details from Sales Document
+      IF NOT l_i_vbrp_tmp IS INITIAL.
+        SELECT vbeln
+               ihrez   "++MOD-001
+               xblnr
+          FROM vbak
+          INTO TABLE i_vbak
+          FOR ALL ENTRIES IN l_i_vbrp_tmp
+          WHERE vbeln EQ l_i_vbrp_tmp-aubel.
+        IF sy-subrc IS NOT INITIAL.
+          CLEAR i_vbak.
+        ENDIF.
+**        BOC BY S172466 MOD-003
+        IF i_vbak IS NOT INITIAL.
+          SELECT vbeln
+                 posnr
+                 ihrez
+                FROM vbkd INTO TABLE i_vbkd
+           FOR ALL ENTRIES IN i_vbak
+            WHERE vbeln = i_vbak-vbeln.
+          IF sy-subrc IS NOT INITIAL.
+            CLEAR: i_vbkd.
+          ELSE.
+            SORT i_vbkd BY vbeln posnr.
+          ENDIF.
+* ++PERF MOD-010: build a header-level map (first non-initial IHREZ
+* per VBELN) once here, in VBELN/POSNR order (matching the SORT just
+* above), so F_READ_VBAK can do a single BINARY SEARCH instead of a
+* nested LOOP AT i_vbkd WHERE vbeln = ... per output row. See
+* AR_CURRENT_STATS_AMDP_Implementation_Guide.docx Phase 1.
+          CLEAR gt_vbkd_hdr.
+          LOOP AT i_vbkd ASSIGNING <l_fs_vbkd> WHERE ihrez IS NOT INITIAL.
+            READ TABLE gt_vbkd_hdr TRANSPORTING NO FIELDS
+                 WITH KEY vbeln = <l_fs_vbkd>-vbeln BINARY SEARCH.
+            IF sy-subrc <> 0.
+              CLEAR l_wa_vbkd_hdr.
+              l_wa_vbkd_hdr-vbeln = <l_fs_vbkd>-vbeln.
+              l_wa_vbkd_hdr-ihrez = <l_fs_vbkd>-ihrez.
+              APPEND l_wa_vbkd_hdr TO gt_vbkd_hdr.
+              SORT gt_vbkd_hdr BY vbeln.
+            ENDIF.
+          ENDLOOP.
+        ENDIF.
+**         EOC BY S172466 MOD-003
+      ENDIF.
+* Get DSD Route Settlement: Tour Header Data
+      PERFORM f_get_rahd.
+*  Collect the Driver details and Route Codes from RAHD to get
+*  corresponding names
+      CLEAR: l_i_rahd_tmp[].
+      IF NOT i_rahd IS INITIAL.
+        l_i_rahd_tmp[] = i_rahd[].
+        SORT l_i_rahd_tmp BY driver codriver.
+*    Keep the unique entries
+        DELETE ADJACENT DUPLICATES FROM l_i_rahd_tmp
+                           COMPARING  driver codriver.
+
+*Collect the Driver code and Route code in the temp table for KUNNR
+        IF NOT l_i_rahd_tmp IS   INITIAL.
+          LOOP AT l_i_rahd_tmp ASSIGNING <l_fs_rahd>.
+            IF <l_fs_rahd>-driver IS NOT INITIAL.
+              CLEAR l_wa_kunnr.
+              l_wa_kunnr = <l_fs_rahd>-driver.
+              APPEND l_wa_kunnr TO l_i_kunnr.
+            ENDIF.
+            IF <l_fs_rahd>-codriver IS NOT INITIAL.
+              CLEAR l_wa_kunnr.
+              l_wa_kunnr = <l_fs_rahd>-codriver.
+              APPEND l_wa_kunnr TO l_i_kunnr.
+            ENDIF.
+          ENDLOOP.
+          IF <l_fs_rahd> IS ASSIGNED.
+            UNASSIGN <l_fs_rahd>.
+          ENDIF.
+        ENDIF.
+      ENDIF.
+    ENDIF.
+* sort and delete duplicate tour from range
+    SORT l_r_tour BY low.
+    DELETE ADJACENT DUPLICATES FROM l_r_tour COMPARING low.
+    IF l_r_tour[] IS NOT INITIAL.
+* Fetch route, driver and plant from /DSD/HH_RAHD
+      SELECT tour_id
+             obj_id
+             driver
+             codriver
+             plant
+       FROM /dsd/hh_rahd
+       INTO TABLE i_rahd_sp
+       WHERE tour_id IN l_r_tour.
+      IF sy-subrc IS NOT INITIAL.
+        CLEAR: i_rahd_sp[].
+      ENDIF.
+*  Collect the Driver details and Route Codes from RAHD to get
+*  corresponding names
+      CLEAR: l_i_rahd_sp[].
+      IF NOT i_rahd_sp IS INITIAL.
+        l_i_rahd_sp[] = i_rahd_sp[].
+        SORT l_i_rahd_sp BY driver codriver.
+*    Keep the unique entries
+        DELETE ADJACENT DUPLICATES FROM l_i_rahd_sp
+                           COMPARING  driver codriver.
+
+*Collect the Driver code and Route code in the temp table for KUNNR
+        IF NOT l_i_rahd_sp IS   INITIAL.
+          LOOP AT l_i_rahd_sp ASSIGNING <l_fs_rahd_sp>.
+            IF <l_fs_rahd_sp>-driver IS NOT INITIAL.
+              CLEAR l_wa_kunnr.
+              l_wa_kunnr = <l_fs_rahd_sp>-driver.
+              APPEND l_wa_kunnr TO l_i_kunnr.
+            ENDIF.
+            IF <l_fs_rahd_sp>-codriver IS NOT INITIAL.
+              CLEAR l_wa_kunnr.
+              l_wa_kunnr = <l_fs_rahd_sp>-codriver.
+              APPEND l_wa_kunnr TO l_i_kunnr.
+            ENDIF.
+          ENDLOOP.
+          IF <l_fs_rahd_sp> IS ASSIGNED.
+            UNASSIGN <l_fs_rahd_sp>.
+          ENDIF.
+        ENDIF.
+      ENDIF.
+    ENDIF.
+
+    IF l_i_kunnr IS NOT INITIAL.
+      SORT l_i_kunnr BY kunnr."sort table by customer
+* delete duplicate values from table
+      DELETE ADJACENT DUPLICATES FROM l_i_kunnr COMPARING kunnr.
+      CLEAR i_kna1."clear table
+* get customer name value
+      SELECT kunnr
+             name1
+             ktokd "++MOD-005
+             FROM kna1
+             INTO TABLE i_kna1
+             FOR ALL ENTRIES IN l_i_kunnr
+             WHERE kunnr EQ l_i_kunnr-kunnr.
+      IF sy-subrc IS INITIAL AND i_kna1 IS NOT INITIAL.
+        SORT i_kna1 BY kunnr."sort table by customer
+*******Begin of change MOD-005 | EJX9004357*********
+        l_i_kna1 = i_kna1.
+        SORT l_i_kna1 BY kunnr.
+        IF s_osflag-low EQ abap_false.
+          DELETE l_i_kna1 WHERE ktokd NOT IN l_i_tvarvc.
+        ENDIF.
+        LOOP AT i_bsid  ASSIGNING <l_fs_bsid>.
+          IF s_osflag-low EQ abap_true.
+            READ TABLE l_i_tzktsd0005 ASSIGNING <l_fs_tzktsd0005>
+                WITH KEY zkzfustorcd = <l_fs_bsid>-kunnr BINARY SEARCH.
+            IF sy-subrc IS NOT INITIAL.
+              <l_fs_bsid>-zflag = abap_true.
+            ENDIF.
+          ELSE.
+            READ TABLE l_i_kna1 ASSIGNING <l_fs_kna1>
+                WITH KEY kunnr = <l_fs_bsid>-kunnr BINARY SEARCH.
+            IF sy-subrc IS INITIAL.
+              READ TABLE l_i_tzktsd0005 ASSIGNING <l_fs_tzktsd0005>
+                    WITH KEY zkzfustorcd = <l_fs_kna1>-kunnr BINARY SEARCH.
+              IF sy-subrc IS NOT INITIAL.
+                <l_fs_bsid>-zflag = abap_true.
+              ENDIF.
+            ENDIF.
+          ENDIF.
+        ENDLOOP.
+        CLEAR: l_i_tzktsd0005,l_i_kna1.
+        DELETE i_bsid WHERE zflag EQ abap_true.
+*******End of change MOD-005 | EJX9004357*********
+      ENDIF.
+*   get delivery plant code
+      PERFORM f_get_plantdata USING l_i_kunnr l_r_bukrs.
+    ENDIF.
+
+* get reference document number
+    PERFORM f_get_ref_docnum USING i_bsid.
+* get Selection Rule for Payment Advices
+    PERFORM f_get_pay_adv USING i_bsid l_r_bukrs.
+    CLEAR:l_i_bsid, i_udmbpsegments."clear workarea
+* sort and delete duplicate from table by document number
+    l_i_bsid[] = i_bsid[].
+    SORT l_i_bsid BY kunnr.
+    DELETE ADJACENT DUPLICATES FROM l_i_bsid COMPARING kunnr.
+    IF l_i_bsid[] IS NOT INITIAL.
+*  fetch Collection Segments in Business Partner
+      SELECT partner
+             coll_specialist
+             FROM udmbpsegments
+             INTO TABLE i_udmbpsegments
+             FOR ALL ENTRIES IN l_i_bsid
+        WHERE partner EQ l_i_bsid-kunnr.
+      IF sy-subrc EQ 0.
+        SORT i_udmbpsegments BY partner.
+      ENDIF.
+    ENDIF.
+  ELSE.
+    "No data found as per selection criteria
+    MESSAGE i049 DISPLAY LIKE c_error.
+    LEAVE TO LIST-PROCESSING.
+  ENDIF.
+
+
+ENDFORM.                    " F_GET_DATA
+*&---------------------------------------------------------------------*
+*&      Form  F_PROCESS_DATA
+*&---------------------------------------------------------------------*
+* process data and populate final internal table
+*----------------------------------------------------------------------*
+
+FORM f_process_data.
+
+  CONSTANTS: l_c_colon TYPE char1 VALUE ':'.
+*local field symbol and workarea
+  FIELD-SYMBOLS : <l_fs_bsid> TYPE ty_bsid."header data
+  DATA: l_wa_knvv     TYPE ty_knvv,
+        l_wa_sitecode TYPE ty_sitecode,
+        l_wa_vbrk   TYPE ty_vbrk,
+        l_wa_likp   TYPE ty_likp,
+        l_wa_knb1   TYPE ty_knb1,
+        l_wa_t053b  TYPE ty_t053b,
+        l_wa_tvv2t  TYPE ty_tvv2t,
+        l_wa_t053w  TYPE ty_t053w,
+        l_wa_pa0002 TYPE ty_pa0002,
+        l_wa_udmbpsegments TYPE ty_udmbpsegments,
+        l_wa_final  TYPE ty_final,"final table workarea
+        l_v_tour    TYPE /dsd/hh_tour_id,"Tour Id
+        l_wa_tour   TYPE ty_rahd_sp,
+        l_v_final   TYPE char1.
+
+  DATA: l_wa_user    TYPE bapibname-bapibname,
+        l_wa_address TYPE bapiaddr3,
+        l_i_return   TYPE STANDARD TABLE OF bapiret2,
+* Begin of addition by S204711 for Defect 3552      MOD-001
+        l_wa_tvkbt   TYPE ty_tvkbt,
+        l_wa_sroute  TYPE ty_sroute,
+* End of addition by S204711 for Defect 3552      MOD-001
+        l_wa_user_buffer TYPE ty_user_buffer. "++PERF MOD-010
+
+  PERFORM f_sort_table."sort all internal table
+
+  CLEAR: i_final[], l_v_final."clear workarea
+  SORT i_data  BY bukrs kunnr xblnr.
+  SORT i_rahd  BY tour_id.
+  SORT i_vbrp  BY vbeln.
+  SORT i_vbak  BY vbeln.
+  SORT i_rahd_sp BY tour_id.
+  SORT i_tvkbt BY vkbur.
+  DELETE ADJACENT DUPLICATES FROM i_tvkbt COMPARING vkbur.
+* loop through table to populate final internal table
+  LOOP AT i_bsid ASSIGNING <l_fs_bsid>.
+    CLEAR l_wa_final."clear workarea
+*  populate data based on bsid table
+    PERFORM f_populate_final USING <l_fs_bsid>
+                             CHANGING l_wa_final.
+* Filtering due date to populate Final
+    IF l_wa_final-due_date NOT IN s_duedat.
+      l_v_final = abap_true.
+    ENDIF.
+
+    "Driver Code and Route code
+    PERFORM f_read_rahd USING <l_fs_bsid>
+                        CHANGING l_wa_final-driver_cd
+                                 l_wa_final-route_cd
+                                 l_v_tour.
+    "Driver Name
+    PERFORM f_process_kna1_data USING l_wa_final-driver_cd
+                            CHANGING l_wa_final-driver_nm.
+    " Route Name
+    PERFORM f_process_kna1_data USING l_wa_final-route_cd
+                            CHANGING l_wa_final-route_nm.
+
+*    read customer name( Payer name )
+    PERFORM f_process_kna1_data USING <l_fs_bsid>-kunnr
+                                CHANGING l_wa_final-payer_name.
+
+
+    l_wa_final-bill_to = <l_fs_bsid>-xref1."customer code (bill to)
+
+*    read customer code (bill to)
+    PERFORM f_process_kna1_data USING <l_fs_bsid>-xref1
+                               CHANGING l_wa_final-bill_to_name.
+* Begin of changes by S204711 for defect 3640     MOD-002
+* Add Sold to customer as requested
+    l_wa_final-sold_to = <l_fs_bsid>-xref2."customer code (Sold to)
+
+*    read customer code (bill to)
+    PERFORM f_process_kna1_data USING <l_fs_bsid>-xref2+0(10)
+                               CHANGING l_wa_final-sold_nm.
+* End of changes by S204711 for defect 3640     MOD-002
+    IF <l_fs_bsid>-blart IN g_r_blart.
+      READ TABLE i_rahd_sp INTO l_wa_tour
+                           WITH KEY tour_id = l_v_tour
+                           BINARY SEARCH.
+      IF sy-subrc IS INITIAL.
+        l_wa_final-delv_plant = l_wa_tour-plant."delivery plant
+* delivery plant name
+        CLEAR l_wa_sitecode."clear workarea
+        READ TABLE i_sitecode INTO l_wa_sitecode
+                   WITH KEY bukrs = <l_fs_bsid>-bukrs
+                            zkzwerks = l_wa_tour-plant BINARY SEARCH.
+        IF sy-subrc EQ 0.
+          l_wa_final-delv_plant_name = l_wa_sitecode-zkzpltnamea.
+        ENDIF.
+      ENDIF.
+    ENDIF.
+    IF l_wa_final-delv_plant IS INITIAL.
+      CLEAR l_wa_knvv."clear workarea
+      READ TABLE i_knvv INTO l_wa_knvv
+                 WITH KEY  kunnr = <l_fs_bsid>-xref3
+                 BINARY SEARCH.                             "#EC WARNOK
+      IF sy-subrc IS INITIAL.
+        l_wa_final-delv_plant = l_wa_knvv-vwerk."delivery plant
+* delivery plant name
+        CLEAR l_wa_sitecode."clear workarea
+        READ TABLE i_sitecode INTO l_wa_sitecode
+                   WITH KEY bukrs = <l_fs_bsid>-bukrs
+                            zkzwerks = l_wa_knvv-vwerk BINARY SEARCH.
+        IF sy-subrc EQ 0.
+          l_wa_final-delv_plant_name = l_wa_sitecode-zkzpltnamea.
+        ENDIF.
+      ELSE.
+        READ TABLE i_knvv INTO l_wa_knvv
+                 WITH KEY  kunnr = <l_fs_bsid>-kunnr
+                 BINARY SEARCH.
+        IF sy-subrc IS INITIAL.
+          l_wa_final-delv_plant = l_wa_knvv-vwerk."delivery plant
+* delivery plant name
+          CLEAR l_wa_sitecode."clear workarea
+          READ TABLE i_sitecode INTO l_wa_sitecode
+                     WITH KEY bukrs = <l_fs_bsid>-bukrs
+                              zkzwerks = l_wa_knvv-vwerk BINARY SEARCH.
+          IF sy-subrc EQ 0.
+            l_wa_final-delv_plant_name = l_wa_sitecode-zkzpltnamea.
+          ENDIF.
+        ENDIF.
+      ENDIF.
+    ENDIF.
+    CLEAR: l_v_tour.
+    IF l_wa_final-delv_plant NOT IN s_delplt[].
+      l_v_final = abap_true.
+    ENDIF.
+* delivery date
+    READ TABLE i_vbrk INTO l_wa_vbrk
+               WITH KEY vbeln = <l_fs_bsid>-belnr BINARY SEARCH.
+    IF sy-subrc EQ 0.
+      READ TABLE i_likp INTO l_wa_likp
+               WITH KEY vbeln = l_wa_vbrk-xblnr BINARY SEARCH.
+      IF sy-subrc EQ 0.
+        l_wa_final-delv_date = l_wa_likp-lfdat."delivery date
+      ENDIF.
+    ENDIF.
+
+    l_wa_final-ship_to = <l_fs_bsid>-xref3."customer code (ship to)
+    "customer(ship to name)
+    PERFORM f_process_kna1_data USING <l_fs_bsid>-xref3
+                              CHANGING l_wa_final-ship_to_name.
+
+
+* populate invoice format
+
+    CLEAR l_wa_knb1."clear workarea
+    READ TABLE i_knb1 INTO l_wa_knb1
+               WITH KEY kunnr = <l_fs_bsid>-xref1
+                        bukrs = <l_fs_bsid>-bukrs BINARY SEARCH .
+    IF sy-subrc EQ 0.
+      CLEAR l_wa_t053b."clear workarea
+      READ TABLE i_t053b INTO l_wa_t053b
+                 WITH KEY sregl = l_wa_knb1-sregl
+                 BINARY SEARCH.
+      IF sy-subrc EQ 0.
+        l_wa_final-inv_send = l_wa_t053b-txt20."invoice sending method
+      ENDIF.
+
+      CLEAR l_wa_t053w ."clear workarea
+* populate delivery slip attach
+      READ TABLE i_t053w INTO l_wa_t053w
+                 WITH KEY vrsdg = l_wa_knb1-vrsdg BINARY SEARCH.
+      IF sy-subrc EQ 0.
+        l_wa_final-delv_slip = l_wa_t053w-vrstx."delivery slip
+      ENDIF.
+    ENDIF.
+    IF l_wa_knb1-vrsdg NOT IN s_vrsdg[].
+      l_v_final = abap_true.
+    ENDIF.
+
+    CLEAR l_wa_knvv.
+    READ TABLE i_knvv INTO l_wa_knvv
+               WITH KEY kunnr = <l_fs_bsid>-xref1
+               BINARY SEARCH.
+    IF sy-subrc EQ 0.
+
+      "sales plant code
+      l_wa_final-sales_plt_code = l_wa_knvv-/ccej/knvv_zkznegwerks.
+      "sales REP's employee code
+      l_wa_final-rep_emp_code = l_wa_knvv-/ccej/knvv_zkzblloprcd.
+      CLEAR l_wa_tvv2t.
+      READ TABLE i_tvv2t INTO l_wa_tvv2t
+                 WITH KEY kvgr2 = l_wa_knvv-kvgr2 BINARY SEARCH.
+      IF sy-subrc EQ 0.
+        CONCATENATE l_wa_tvv2t-kvgr2 l_c_colon l_wa_tvv2t-bezei
+        INTO l_wa_final-inv_format."invoice format
+*        l_wa_final-inv_format = l_wa_tvv2t-bezei."invoice format
+      ENDIF.
+      "Bill plant code
+      l_wa_final-bill_plnt = l_wa_knvv-/ccej/knvv_zkzblgwerks.
+      "Bill plant name
+      READ TABLE i_sitecode INTO l_wa_sitecode
+                       WITH KEY bukrs = <l_fs_bsid>-bukrs
+                                zkzwerks = l_wa_final-bill_plnt
+                       BINARY SEARCH.
+      IF sy-subrc EQ 0.
+        "Bill plant name
+        l_wa_final-bill_plt_nam = l_wa_sitecode-zkzpltnamea.
+      ENDIF.
+
+*   populate sales REP's name
+      CLEAR l_wa_pa0002."clear workarea
+      READ TABLE i_pa0002 INTO l_wa_pa0002
+                 WITH KEY pernr = l_wa_knvv-/ccej/knvv_zkzblloprcd
+                 BINARY SEARCH.                             "#EC WARNOK
+      IF sy-subrc EQ 0.
+        "sales REP's name
+        CONCATENATE l_wa_pa0002-lnamk l_wa_pa0002-fnamk  INTO
+                    l_wa_final-rep_emp_name SEPARATED BY space.
+      ENDIF.
+      READ TABLE i_sitecode INTO l_wa_sitecode
+                       WITH KEY bukrs = <l_fs_bsid>-bukrs
+                                zkzwerks = l_wa_final-sales_plt_code
+                       BINARY SEARCH.
+      IF sy-subrc EQ 0.
+        "sales plant name
+        l_wa_final-sales_plt_name = l_wa_sitecode-zkzpltnamea.
+      ENDIF.
+    ENDIF.
+* Filter the output based on billing plant
+    IF l_wa_final-bill_plnt NOT IN s_bilplt[].
+      l_v_final = abap_true.
+    ENDIF.
+
+* populate collection specialist (payer )
+    CLEAR l_wa_udmbpsegments.
+    READ TABLE i_udmbpsegments INTO l_wa_udmbpsegments
+               WITH KEY partner = <l_fs_bsid>-kunnr BINARY SEARCH.
+    IF sy-subrc EQ 0.
+      "collection specialist (payer )
+      l_wa_final-coll_payer = l_wa_udmbpsegments-coll_specialist.
+* ++PERF MOD-010: BAPI_USER_GET_DETAIL used to be called once for
+* every output row (flagged in AR_CURRENT_STATS_AMDP_Implementation_
+* Guide.docx as ~82,000 calls in the profiled run, since the same
+* handful of collection specialists own many customers/rows). It is
+* now called at most once per distinct username - the result is
+* cached in I_USER_BUFFER and reused on every subsequent row for the
+* same user.
+      CLEAR l_wa_user_buffer.
+      READ TABLE i_user_buffer INTO l_wa_user_buffer
+                 WITH KEY uname = l_wa_final-coll_payer BINARY SEARCH.
+      IF sy-subrc EQ 0.
+        l_wa_final-coll_payer_name = l_wa_user_buffer-name.
+      ELSE.
+* clear workarea/table
+        CLEAR: l_wa_address,
+               l_wa_user,
+               l_i_return.
+* populate user data
+        l_wa_user = l_wa_final-coll_payer.
+*  fetch user first name and last name
+        CALL FUNCTION 'BAPI_USER_GET_DETAIL'
+          EXPORTING
+            username = l_wa_user
+          IMPORTING
+            address  = l_wa_address
+          TABLES
+            return   = l_i_return.
+        IF l_i_return IS INITIAL.
+*     collection specialist name (payer )
+          CONCATENATE l_wa_address-lastname l_wa_address-firstname
+                      INTO l_wa_final-coll_payer_name
+                      SEPARATED BY space.
+        ENDIF.
+* cache the result (even when blank) so an invalid/unknown username is
+* not re-queried on every subsequent row either.
+        CLEAR l_wa_user_buffer.
+        l_wa_user_buffer-uname = l_wa_final-coll_payer.
+        l_wa_user_buffer-name  = l_wa_final-coll_payer_name.
+        APPEND l_wa_user_buffer TO i_user_buffer.
+        SORT i_user_buffer BY uname.
+      ENDIF.
+    ENDIF.
+* collection specialist name (payer )
+    l_wa_final-pay_mthd        = <l_fs_bsid>-zlsch."payment method
+    l_wa_final-xblnr           = <l_fs_bsid>-xblnr."reference number
+    l_wa_final-text            = <l_fs_bsid>-sgtxt."Text
+* Begin of addition by S204711 for Defect 3552      MOD-001
+* pass the Sales office, sales office name, sales route and GL accout
+    PERFORM f_read_vbak USING <l_fs_bsid>
+                        CHANGING l_wa_final-vkbur
+                                 l_wa_final-bezei
+                                 l_wa_final-zkzpdcroute.
+    CLEAR: l_wa_knvv, l_wa_tvkbt, l_wa_sroute.
+    IF l_wa_final-vkbur IS INITIAL.
+      READ TABLE i_knvv INTO l_wa_knvv
+                        WITH KEY kunnr = <l_fs_bsid>-kunnr
+                        BINARY SEARCH.
+      IF sy-subrc IS INITIAL.
+        l_wa_final-vkbur = l_wa_knvv-vkbur. "Sales office
+* Get the sales office description
+        READ TABLE i_tvkbt INTO l_wa_tvkbt
+                           WITH KEY vkbur = l_wa_final-vkbur
+                           BINARY SEARCH.
+        IF sy-subrc IS INITIAL.
+          l_wa_final-bezei = l_wa_tvkbt-bezei. "Sales office name
+        ENDIF.
+* Get the sales route
+        READ TABLE i_sroute INTO l_wa_sroute
+                            WITH KEY zkzkunnr = <l_fs_bsid>-kunnr
+                            BINARY SEARCH.
+        IF sy-subrc IS INITIAL.
+          l_wa_final-zkzpdcroute = l_wa_sroute-zkzpdcroute."Sales route
+        ENDIF.
+      ENDIF.
+    ENDIF.
+* Get the GL account for payer
+    l_wa_final-saknr = <l_fs_bsid>-saknr."GL account code
+* End of addition by S204711 for Defect 3552      MOD-001
+    IF l_v_final IS INITIAL.
+      IF l_wa_final-belnr NOT IN g_r_range.
+        APPEND l_wa_final TO i_final.
+      ENDIF.
+    ENDIF.
+    CLEAR: l_wa_final, l_v_final."clear workarea
+
+  ENDLOOP.
+
+
+ENDFORM.                    " F_PROCESS_DATA
+*&---------------------------------------------------------------------*
+*&      Form  F_PREPARE_FCAT
+*&---------------------------------------------------------------------*
+* Build field catalog
+*----------------------------------------------------------------------*
+FORM f_prepare_fcat.
+
+  DATA:  l_wa_fieldcat  TYPE slis_fieldcat_alv.
+
+  CONSTANTS: l_c_drvcd   TYPE lvc_fname VALUE 'DRIVER_CD',"driver code
+             l_c_drvnm   TYPE lvc_fname VALUE 'DRIVER_NM',"driver name
+             l_c_route   TYPE lvc_fname VALUE 'ROUTE_CD',"route code
+             l_c_routenm TYPE lvc_fname VALUE 'ROUTE_NM'."route name
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_bukrs." Company code
+  l_wa_fieldcat-seltext_l  = text-001.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  =  c_delv_plant." Delivery plant code
+  l_wa_fieldcat-seltext_l  = text-006.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_delv_plant_name." Delivery Plant name
+  l_wa_fieldcat-seltext_l  = text-007.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_payer."customer code (payer)
+  l_wa_fieldcat-seltext_l  = text-002.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_payer_name."customer code name(payer)
+  l_wa_fieldcat-seltext_l  = text-003.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_billto."Customer code (Bill to)
+  l_wa_fieldcat-seltext_l  = text-004.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_billto_name." Customer code(Bill to)
+  l_wa_fieldcat-seltext_l  = text-005.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+* Begin of changes by S204711 for defect 3640     MOD-002
+* Add Sold to customer as requested
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_soldto."Customer code (Sold to)
+  l_wa_fieldcat-seltext_l  = text-040.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_sold_nam." Customer code(Sold to name)
+  l_wa_fieldcat-seltext_l  = text-041.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+* End of changes by S204711 for defect 3640     MOD-002
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_delv_date." Delivery date
+  l_wa_fieldcat-seltext_l  = text-008.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_shipto."ship to
+  l_wa_fieldcat-seltext_l  = text-009.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_shipto_name."Customer (ship to name)
+  l_wa_fieldcat-seltext_l  = text-010.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = l_c_drvcd."Driver Code
+  l_wa_fieldcat-seltext_l  = text-032.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = l_c_drvnm."Driver name
+  l_wa_fieldcat-seltext_l  = text-033.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = l_c_route."Route Code
+  l_wa_fieldcat-seltext_l  = text-034.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = l_c_routenm."Route Name
+  l_wa_fieldcat-seltext_l  = text-035.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_belnr. "invoice number
+  l_wa_fieldcat-seltext_l  = text-016.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_doc_type."document type
+  l_wa_fieldcat-seltext_l  = text-011.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_pos_date. "posting date
+  l_wa_fieldcat-seltext_l  = text-012.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_cutoff_date."cutoff date
+  l_wa_fieldcat-seltext_l  = text-013.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_due_date. "due date
+  l_wa_fieldcat-seltext_l  = text-014.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_doc_date."DOCUMENT date
+  l_wa_fieldcat-seltext_l  = text-015.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_amt_total. "amount total
+  l_wa_fieldcat-just = c_right.
+  l_wa_fieldcat-seltext_l  = text-017.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_inv_send. "invoice sending method
+  l_wa_fieldcat-seltext_l  = text-018.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_inv_format. "invoice FORMAT
+  l_wa_fieldcat-seltext_l  = text-019.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_delv_slip. "delivery slip attach
+  l_wa_fieldcat-seltext_l  = text-020.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_sales_plt_code. "sales plant code
+  l_wa_fieldcat-seltext_l  = text-021.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_sales_plt_name. "sales plant NAME
+  l_wa_fieldcat-seltext_l  = text-022.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_bill_plnt.
+  "Billing plant code
+  l_wa_fieldcat-seltext_l  = text-030.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  "Biiing plant name
+  l_wa_fieldcat-fieldname  = c_bill_plnt_nam.
+  l_wa_fieldcat-seltext_l  = text-031.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_rep_emp_code.
+  "Billing responsible person code
+  l_wa_fieldcat-seltext_l  = text-023.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  "Biiing responsible person name
+  l_wa_fieldcat-fieldname  = c_rep_emp_name.
+  l_wa_fieldcat-seltext_l  = text-024.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  "Collection specialist code (payer )
+  l_wa_fieldcat-fieldname  = c_coll_payer.
+  l_wa_fieldcat-seltext_l  = text-025.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+
+  CLEAR l_wa_fieldcat.
+  "Collection specialist name (payer )
+  l_wa_fieldcat-fieldname  = c_coll_payer_name.
+  l_wa_fieldcat-seltext_l  = text-026.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_pay_mthd. "Payment method
+  l_wa_fieldcat-seltext_l  = text-027.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_xblnr. "Reference number
+  l_wa_fieldcat-seltext_l  = text-028.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_text. "text
+  l_wa_fieldcat-seltext_l  = text-029.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+* Begin of addition by S204711 for Defect 3552      MOD-001
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_soff. "Sales Office
+  l_wa_fieldcat-seltext_l  = text-036.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_sname. "Sales Office Name
+  l_wa_fieldcat-seltext_l  = text-037.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_srout. "Sales Route
+  l_wa_fieldcat-seltext_l  = text-038.
+  APPEND l_wa_fieldcat TO i_fieldcat.
+
+  CLEAR l_wa_fieldcat.
+  l_wa_fieldcat-fieldname  = c_code. "GL account Code
+  l_wa_fieldcat-seltext_l  = text-039.
+  l_wa_fieldcat-no_convext = abap_true. "++MOD-004
+  APPEND l_wa_fieldcat TO i_fieldcat.
+* End of addition by S204711 for Defect 3552      MOD-001
+ENDFORM.                    " F_PREPARE_FCAT
+*&---------------------------------------------------------------------*
+*&      Form  F_CALL_ALV
+*&---------------------------------------------------------------------*
+*       Call ALV to display final data on screen
+*----------------------------------------------------------------------*
+FORM f_call_alv .
+
+  DATA: l_wa_layout TYPE slis_layout_alv.
+
+  CONSTANTS: l_c_fnam TYPE slis_fieldname VALUE 'CHECK',
+             "Check for select
+             l_c_tab TYPE slis_tabname VALUE 'I_FINAL',
+             "tabname for checkbox
+             l_c_check TYPE char1 VALUE 'X'."Check
+
+  CLEAR: l_wa_layout. "clear workarea
+  l_wa_layout-zebra = abap_true.
+  l_wa_layout-colwidth_optimize = abap_true.
+  l_wa_layout-box_fieldname = l_c_fnam.
+  l_wa_layout-box_tabname = l_c_tab.
+
+*  sort table by delivery_plant code and ship to customer.
+  SORT i_final BY delv_plant ship_to.
+
+**Pass data and field catalog to ALV function module to display ALV list
+  CALL FUNCTION 'REUSE_ALV_GRID_DISPLAY'
+    EXPORTING
+      i_callback_program = sy-repid
+      it_fieldcat        = i_fieldcat
+      i_save             = l_c_check
+      is_layout          = l_wa_layout
+    TABLES
+      t_outtab           = i_final
+    EXCEPTIONS
+      program_error      = 1
+      OTHERS             = 2.
+  IF sy-subrc IS NOT INITIAL.
+    MESSAGE ID sy-msgid TYPE sy-msgty NUMBER sy-msgno
+               WITH sy-msgv1 sy-msgv2 sy-msgv3 sy-msgv4.
+  ENDIF.
+
+ENDFORM.                    " F_CALL_ALV
+*&---------------------------------------------------------------------*
+*&      Form  F_VALIDATE_PAYER
+*&---------------------------------------------------------------------*
+*  Validate campany code
+*----------------------------------------------------------------------*
+FORM f_validate_payer.
+* local workarea/table
+  DATA: l_v_kunnr TYPE kunnr.
+*  get customer value from kna1 table
+  SELECT SINGLE kunnr
+         FROM kna1
+         INTO l_v_kunnr
+         WHERE kunnr IN s_payer.                            "#EC WARNOK
+  IF sy-subrc NE 0.
+*display eror message:Please enter a valid payer
+    MESSAGE e127.
+  ENDIF.
+
+ENDFORM.                    " F_VALIDATE_PAYER
+*&---------------------------------------------------------------------*
+*&      Form  F_VALIDATE_BILLTO
+*&---------------------------------------------------------------------*
+*    Validate customer Bill to
+*----------------------------------------------------------------------*
+
+FORM f_validate_billto .
+* local workarea/table
+  DATA: l_v_kunnr TYPE kunnr.
+*  get customer value from kna1 table
+  SELECT SINGLE kunnr
+         FROM kna1
+         INTO l_v_kunnr
+         WHERE kunnr IN s_billto.                           "#EC WARNOK
+  IF sy-subrc NE 0.
+*display eror message:Please enter a valid Bill to customer code
+    MESSAGE e128.
+  ENDIF.
+ENDFORM.                    " F_VALIDATE_BILLTO
+*&---------------------------------------------------------------------*
+*&      Form  F_VALIDATE_PLANT
+*&---------------------------------------------------------------------*
+* validate delivery plant code
+*----------------------------------------------------------------------*
+
+FORM f_validate_plant.
+
+*local workarea/internal table
+  DATA : l_v_werks TYPE werks_d."plant table
+
+*fetch delivery plant code
+  SELECT SINGLE zkzwerks                                    "#EC WARNOK
+       FROM /ccej/tzktfi0001
+       INTO l_v_werks
+         WHERE bukrs IN s_bukrs
+           AND zkzwerks IN s_delplt.                        "#EC WARNOK
+  IF sy-subrc NE 0.
+*display eror message:Please enter valid delivery plant
+    MESSAGE e115.
+  ENDIF.
+
+ENDFORM.                    " F_VALIDATE_PLANT
+*&---------------------------------------------------------------------*
+*&      Form  F_VALIDATE_BILL_PLANT
+*&---------------------------------------------------------------------*
+* validate billing plant code
+*----------------------------------------------------------------------*
+FORM f_validate_bill_plant .
+
+*local workarea/internal table
+  DATA : l_v_werks TYPE werks."plant table
+
+*fetch Bill plant code*
+  SELECT SINGLE zkzwerks                                    "#EC WARNOK
+        FROM /ccej/tzktfi0001
+        INTO l_v_werks
+          WHERE bukrs IN s_bukrs
+            AND zkzwerks IN s_bilplt.
+  IF sy-subrc NE 0.
+*display eror message:Please enter valid billing plant
+    MESSAGE e134.
+  ENDIF.
+
+ENDFORM.                    " F_VALIDATE_BILL_PLANT
+*&---------------------------------------------------------------------*
+*&      Form  F_VALIDATE_SLIP_CAT
+*&---------------------------------------------------------------------*
+* validate Delivery slip attach category
+*----------------------------------------------------------------------*
+
+FORM f_validate_slip_cat .
+* local slip attach category table
+  DATA: l_v_vrsdg TYPE vrsdg.
+
+*  get Delivery slip attach category
+  SELECT SINGLE vrsdg                                       "#EC WARNOK
+         FROM t053v
+         INTO l_v_vrsdg
+         WHERE vrsdg IN s_vrsdg.
+  IF sy-subrc NE 0.
+*Display eror message:Please enter valid delivery slip attach category
+    MESSAGE e120.
+  ENDIF.
+
+ENDFORM.                    " F_VALIDATE_SLIP_CAT
+*&---------------------------------------------------------------------*
+*&      Form  F_SORT_TABLE
+*&---------------------------------------------------------------------*
+*  Sort tables
+*----------------------------------------------------------------------*
+
+FORM f_sort_table .
+
+  SORT :  "i_bsid BY bukrs,
+          i_knvv BY kunnr,
+          i_kna1 BY kunnr,
+          i_vbrk BY vbeln,
+          i_likp BY vbeln,
+          i_knb1 BY kunnr bukrs,
+          i_t053b  BY sregl,
+          i_tvv2t  BY kvgr2,
+          i_t053w  BY vrsdg,
+          i_pa0002 BY pernr,
+          i_udmbpsegments BY partner,
+          i_sitecode      BY bukrs zkzwerks.
+
+ENDFORM.                    " F_SORT_TABLE
+*&---------------------------------------------------------------------*
+*&      Form  F_GET_PLANTDATA
+*&---------------------------------------------------------------------*
+*       text
+*----------------------------------------------------------------------*
+
+FORM f_get_plantdata USING  fp_kunnr TYPE tb_kunnr
+                            fp_bukrs TYPE tb_bukrs.
+
+  DATA:   l_i_pernr   TYPE STANDARD TABLE OF ty_pernr,
+          l_wa_pernr  TYPE ty_pernr,
+          l_i_werks   TYPE STANDARD TABLE OF ty_werks,
+          l_wa_werks  TYPE ty_werks,
+          l_wa_kvgr2  TYPE ty_kvgr2,
+          l_i_kvgr2   TYPE STANDARD TABLE OF ty_kvgr2,
+* Begin of addition by S204711 for Defect 3552      MOD-001
+          l_i_knvv    TYPE STANDARD TABLE OF ty_knvv,
+          l_i_tvkbt   TYPE STANDARD TABLE OF ty_tvkbt.
+* End of addition by S204711 for Defect 3552      MOD-001
+
+  FIELD-SYMBOLS: <l_fs_knvv> TYPE ty_knvv.
+
+  IF fp_kunnr IS NOT INITIAL.
+    SORT fp_kunnr BY kunnr."sort table by customer
+* Delete duplicate values from table
+    DELETE ADJACENT DUPLICATES FROM fp_kunnr COMPARING kunnr.
+    CLEAR i_knvv."clear workarea
+* Select Delivering Plant
+    SELECT kunnr
+           vwerk
+           vkbur   "++MOD-001
+           kvgr2
+           /ccej/knvv_zkznegwerks
+           /ccej/knvv_zkzblgwerks
+           /ccej/knvv_zkzblloprcd
+           FROM knvv
+           INTO TABLE i_knvv
+           FOR ALL ENTRIES IN fp_kunnr
+           WHERE kunnr EQ fp_kunnr-kunnr
+             AND /ccej/knvv_zkzblgwerks IN s_bilplt.
+    IF sy-subrc EQ 0 AND i_knvv IS NOT INITIAL.
+
+* clear internal table
+      CLEAR:l_i_pernr,
+            l_i_werks,
+            l_i_kvgr2,
+            l_i_knvv. "++MOD-001
+* loop through table to get personal number/plant in one internal table
+      LOOP AT i_knvv ASSIGNING <l_fs_knvv>.
+* Populate personal number value in one table
+        l_wa_pernr-pernr = <l_fs_knvv>-/ccej/knvv_zkzblloprcd.
+        APPEND l_wa_pernr TO l_i_pernr.
+        CLEAR l_wa_pernr.
+
+* Populate plant value in one internal table
+        l_wa_werks-werks = <l_fs_knvv>-vwerk.
+        APPEND l_wa_werks TO l_i_werks.
+        CLEAR l_wa_werks."clear workarea
+        l_wa_werks-werks = <l_fs_knvv>-/ccej/knvv_zkznegwerks.
+        APPEND l_wa_werks TO l_i_werks.
+        CLEAR l_wa_werks."clear workarea
+        "Bill Plant
+        l_wa_werks-werks = <l_fs_knvv>-/ccej/knvv_zkzblgwerks.
+        APPEND l_wa_werks TO l_i_werks.
+        CLEAR l_wa_werks."clear workarea
+
+        l_wa_kvgr2-kvgr2 = <l_fs_knvv>-kvgr2.
+        APPEND l_wa_kvgr2 TO l_i_kvgr2.
+        CLEAR l_wa_kvgr2."clear workarea
+      ENDLOOP.
+
+* get delivery plant name
+      IF l_i_werks IS NOT INITIAL.
+
+* sort table and delete duplicate from plant local table
+        SORT l_i_werks BY werks.
+        DELETE ADJACENT DUPLICATES FROM l_i_werks COMPARING werks.
+
+* sort table and delete duplicate from company code
+        SORT fp_bukrs BY low.
+        DELETE ADJACENT DUPLICATES FROM fp_bukrs COMPARING low.
+
+* get delivery plant name
+        SELECT bukrs
+               zkzwerks
+               zkzpltnamea
+               FROM /ccej/tzktfi0001
+               INTO TABLE i_sitecode
+               FOR ALL ENTRIES IN l_i_werks
+               WHERE bukrs IN fp_bukrs
+                 AND zkzwerks EQ l_i_werks-werks.
+        IF sy-subrc EQ 0 AND i_sitecode IS NOT INITIAL.
+* sort table by company code and plant
+          SORT i_sitecode BY bukrs zkzwerks.
+        ENDIF.
+      ENDIF.
+
+      IF l_i_kvgr2 IS NOT INITIAL.
+*  sort table/delete duplicate  by Separate Invoice Indic
+        SORT l_i_kvgr2 BY kvgr2.
+        DELETE ADJACENT DUPLICATES FROM l_i_kvgr2 COMPARING kvgr2.
+* get Customer group 2: Description
+        SELECT  kvgr2
+                bezei
+                FROM tvv2t
+                INTO TABLE i_tvv2t
+                FOR ALL ENTRIES IN l_i_kvgr2
+                WHERE spras EQ sy-langu
+                  AND kvgr2 EQ l_i_kvgr2-kvgr2.
+        IF sy-subrc EQ 0 AND i_tvv2t IS NOT INITIAL.
+          SORT i_tvv2t BY kvgr2.
+        ENDIF.
+      ENDIF.
+
+* Select HR Master Record: Infotype 0002 (Personal Data)
+      IF l_i_pernr IS NOT INITIAL.
+        SORT l_i_pernr BY pernr.
+        DELETE ADJACENT DUPLICATES FROM l_i_pernr COMPARING pernr.
+        CLEAR i_pa0002."clear table
+* Select HR Master Record: Infotype 0002 (Personal Data)
+        SELECT pernr
+               fnamk
+               lnamk
+               FROM pa0002
+               INTO TABLE i_pa0002
+               FOR ALL ENTRIES IN l_i_pernr
+               WHERE pernr EQ l_i_pernr-pernr.
+        IF sy-subrc EQ 0.
+          SORT i_pa0002 BY pernr."sort table
+        ENDIF.
+      ENDIF.
+* Begin of addition by S204711 for Defect 3552      MOD-001
+      l_i_knvv[] = i_knvv[].
+      SORT l_i_knvv BY kunnr.
+      DELETE ADJACENT DUPLICATES FROM l_i_knvv COMPARING kunnr.
+* Fetch the sales office name from tvkbt
+      SELECT spras   "Language
+             vkbur   "Sales Office
+             bezei   "Description
+        FROM tvkbt
+        INTO TABLE l_i_tvkbt
+        FOR ALL ENTRIES IN l_i_knvv
+        WHERE spras EQ sy-langu
+          AND vkbur EQ l_i_knvv-vkbur.
+      IF sy-subrc IS INITIAL.
+        SORT l_i_tvkbt BY vkbur.
+        APPEND LINES OF l_i_tvkbt TO i_tvkbt.
+        CLEAR: l_i_tvkbt[].
+      ENDIF.
+* Fetch the sales route from /CCEJ/TZKTSD0004
+      SELECT zkzkunnr    "Customer
+             zkzpdcroute "Sales route
+        FROM /ccej/tzktsd0004
+        INTO TABLE i_sroute
+        FOR ALL ENTRIES IN l_i_knvv
+        WHERE zkzkunnr EQ l_i_knvv-kunnr.
+      IF sy-subrc IS INITIAL.
+        SORT i_sroute BY zkzkunnr.
+      ENDIF.
+* End of addition by S204711 for Defect 3552      MOD-001
+    ENDIF.
+  ENDIF.
+ENDFORM.                    " F_GET_PLANTDATA
+*&---------------------------------------------------------------------*
+*&      Form  F_GET_REF_DOCNUM
+*&---------------------------------------------------------------------*
+*     get refrence document
+*----------------------------------------------------------------------*
+*      -->P_I_BSID  BSID data
+*----------------------------------------------------------------------*
+FORM f_get_ref_docnum  USING    fp_bsid TYPE tb_bsid.
+*local field symbol/workarea/internal table
+  DATA: l_i_bsid    TYPE STANDARD TABLE OF ty_bsid,
+        l_i_vbrk    TYPE STANDARD TABLE OF ty_vbrk.
+
+  CLEAR: l_i_bsid, i_vbrk."clear table
+
+* sort and delete duplicate from table by document number
+  l_i_bsid = fp_bsid.
+  SORT l_i_bsid BY belnr.
+  DELETE ADJACENT DUPLICATES FROM l_i_bsid COMPARING belnr.
+
+  IF l_i_bsid IS NOT INITIAL.
+*Reference Document Number
+    SELECT vbeln
+           xblnr
+           FROM vbrk
+           INTO TABLE i_vbrk
+           FOR ALL ENTRIES IN l_i_bsid
+           WHERE vbeln EQ l_i_bsid-belnr.
+    IF sy-subrc EQ 0 AND i_vbrk IS NOT INITIAL.
+      CLEAR l_i_vbrk."clear workarea
+      l_i_vbrk = i_vbrk.
+* sort table/delete duplicate by document
+      SORT l_i_vbrk BY xblnr.
+      DELETE ADJACENT DUPLICATES FROM l_i_vbrk COMPARING xblnr.
+      IF l_i_vbrk IS NOT INITIAL.
+**  get delivery date
+        SELECT vbeln
+               lfdat
+               FROM likp
+               INTO TABLE i_likp
+               FOR ALL ENTRIES IN l_i_vbrk
+               WHERE vbeln EQ l_i_vbrk-xblnr.
+        IF sy-subrc EQ 0 AND i_likp IS NOT INITIAL.
+          SORT i_likp BY vbeln."sort table by document number
+        ENDIF.
+      ENDIF.
+    ENDIF.
+  ENDIF.
+ENDFORM.                    " F_GET_REF_DOCNUM
+*&---------------------------------------------------------------------*
+*&      Form  F_GET_PAY_ADV
+*&---------------------------------------------------------------------*
+*    get selection payment advice
+*----------------------------------------------------------------------*
+*      -->P_BSID  bsid table
+*----------------------------------------------------------------------*
+FORM f_get_pay_adv  USING  fp_bsid  TYPE tb_bsid
+                           fp_bukrs TYPE tb_bukrs.
+*local field symbol/workarea/internal table
+  DATA: l_i_bsid    TYPE STANDARD TABLE OF ty_bsid,
+        l_i_knb1    TYPE STANDARD TABLE OF ty_knb1.
+
+* get invoice send method
+  CLEAR: l_i_bsid, i_knb1."clear table
+* sort and delete duplicate from table by document number
+  l_i_bsid[] = fp_bsid[].
+* sort range and delete duplicate from company code
+  SORT fp_bukrs BY low.
+  DELETE ADJACENT DUPLICATES FROM fp_bukrs COMPARING low.
+* Sort and delete BSID internal table based on XREF1
+  SORT l_i_bsid BY xref1.
+  DELETE ADJACENT DUPLICATES FROM l_i_bsid COMPARING xref1.
+
+  IF l_i_bsid[] IS NOT INITIAL.
+*        get Selection Rule for Payment Advices
+    SELECT kunnr"customer
+           bukrs"company code
+           sregl"Selection Rule for Payment Advices
+           vrsdg "Reason Code Conversion Version
+           FROM knb1
+           INTO TABLE i_knb1
+           FOR ALL ENTRIES IN l_i_bsid
+           WHERE kunnr EQ l_i_bsid-xref1
+             AND bukrs IN fp_bukrs
+             AND vrsdg IN s_vrsdg.
+    IF sy-subrc EQ 0 AND i_knb1 IS NOT INITIAL.
+
+      CLEAR:l_i_knb1, i_t053b."clear table
+*  move data to local internal table
+      l_i_knb1 = i_knb1.
+* sort table and delete duplicate by Selection Rule for Payment Advices
+      SORT l_i_knb1 BY sregl.
+      DELETE ADJACENT DUPLICATES FROM l_i_knb1 COMPARING sregl.
+      IF l_i_knb1  IS NOT INITIAL.
+*     fetch Selection Rules for Payment Advices (Texts)
+        SELECT sregl
+               txt20
+               FROM t053b
+               INTO TABLE i_t053b
+               FOR ALL ENTRIES IN l_i_knb1
+               WHERE spras EQ sy-langu
+                 AND sregl EQ l_i_knb1-sregl.
+        IF sy-subrc EQ 0 AND i_t053b IS NOT INITIAL.
+          SORT i_t053b BY sregl. "sort table
+        ENDIF.
+      ENDIF.
+
+      CLEAR:l_i_knb1, i_t053w."clear table
+*  move data to local internal table
+      l_i_knb1 = i_knb1.
+* sort table and delete duplicate by Selection Rule for Payment Advices
+      SORT l_i_knb1 BY vrsdg.
+      DELETE ADJACENT DUPLICATES FROM l_i_knb1 COMPARING vrsdg.
+      IF l_i_knb1  IS NOT INITIAL.
+*   fetch delivery slip attach
+" *****Code Remediation changes S4 2025_1_A Conversion **begin of change by EJX9007359 04.06.2026 for ATC
+*        SELECT vrsdg
+*               vrstx
+*               FROM t053w
+*               INTO TABLE i_t053w
+*               FOR ALL ENTRIES IN l_i_knb1
+*               WHERE  spras EQ sy-langu
+*                  AND vrsdg EQ l_i_knb1-vrsdg.
+        SELECT vrsdg
+               vrstx
+               FROM t053w
+               INTO TABLE i_t053w
+               FOR ALL ENTRIES IN l_i_knb1
+               WHERE  spras EQ sy-langu
+                  AND vrsdg EQ l_i_knb1-vrsdg. "#EC CI_NOORDER
+" *****Code Remediation changes S4 2025_1_A Conversion **end of change by EJX9007359 04.06.2026 for ATC
+        IF sy-subrc EQ 0 AND i_t053w IS NOT INITIAL.
+          SORT i_t053w BY vrsdg."sort table
+        ENDIF.
+      ENDIF.
+    ENDIF.
+  ENDIF.
+ENDFORM.                    " F_GET_PAY_ADV
+*&---------------------------------------------------------------------*
+*&      Form  F_POPULATE_FINAL
+*&---------------------------------------------------------------------*
+*   populate final workarea
+*----------------------------------------------------------------------*
+
+FORM f_populate_final  USING    fp_bsid TYPE ty_bsid
+                       CHANGING fp_final TYPE ty_final.
+
+*Local declarations
+  DATA: l_wa_range LIKE LINE OF g_r_range,
+        l_v_index TYPE sy-tabix. "variable for index
+
+  FIELD-SYMBOLS: <l_fs_tbsid> TYPE ty_bsid.
+
+  fp_final-bukrs            = fp_bsid-bukrs." company code
+  fp_final-payer            = fp_bsid-kunnr." customer( Payer )
+  fp_final-doc_type         = fp_bsid-blart."document type
+  fp_final-pos_date         = fp_bsid-budat."posting date
+  fp_final-cutoff_date      = fp_bsid-zfbdt."cutoff date
+  "Payment Due Date
+  PERFORM f_cal_paydt USING fp_bsid
+                      CHANGING fp_final-due_date.
+  fp_final-doc_date         = fp_bsid-bldat."document date
+  fp_final-belnr            = fp_bsid-belnr. "Invoice number
+
+  IF fp_bsid-shkzg EQ c_credit.
+    fp_bsid-wrbtr = fp_bsid-wrbtr * -1.
+  ENDIF.
+  IF g_r_range[] IS INITIAL.
+* create a range for belnr
+    CLEAR: l_wa_range.
+    l_wa_range-sign  = c_sign.   "I = Include
+    l_wa_range-option = c_option.  "EQ
+    l_wa_range-low    = space.
+    APPEND l_wa_range TO g_r_range.
+    CLEAR: l_wa_range.
+  ENDIF.
+* Read the data for SA doc type and merge the amount
+*  using loop index on i_data
+  READ TABLE i_data WITH KEY bukrs = fp_bsid-bukrs
+                             kunnr = fp_bsid-kunnr
+                             xblnr = fp_bsid-belnr
+                    BINARY SEARCH
+                    TRANSPORTING NO FIELDS.
+  IF sy-subrc IS INITIAL.
+*set the index to be used
+    l_v_index = sy-tabix.
+    LOOP AT i_data ASSIGNING <l_fs_tbsid> FROM l_v_index.
+      IF <l_fs_tbsid>-bukrs <> fp_bsid-bukrs
+       OR <l_fs_tbsid>-kunnr <> fp_bsid-kunnr
+       OR <l_fs_tbsid>-xblnr <> fp_bsid-belnr.
+        EXIT.
+      ENDIF.
+      IF <l_fs_tbsid>-shkzg EQ c_credit.
+        <l_fs_tbsid>-wrbtr = <l_fs_tbsid>-wrbtr * -1.
+      ENDIF.
+      fp_bsid-wrbtr = fp_bsid-wrbtr + <l_fs_tbsid>-wrbtr.
+* create a range for belnr
+      CLEAR: l_wa_range.
+      l_wa_range-sign  = c_sign.   "I = Include
+      l_wa_range-option = c_option.  "EQ
+      l_wa_range-low    = <l_fs_tbsid>-belnr."Belnr
+      APPEND l_wa_range TO g_r_range.
+      CLEAR: l_wa_range.
+    ENDLOOP.
+  ENDIF.
+  fp_final-amt_total = fp_bsid-wrbtr * 100."Amount total
+  CLEAR: l_v_index.
+ENDFORM.                    " F_POPULATE_FINAL
+*&---------------------------------------------------------------------*
+*&      Form  F_PROCESS_KNA1_DATA
+*&---------------------------------------------------------------------*
+*      get customer name value from kna1 table
+*----------------------------------------------------------------------*
+*      -->P_KUNNR  Customer
+*      <--P_NAME   customer name
+*----------------------------------------------------------------------*
+FORM f_process_kna1_data  USING    p_kunnr TYPE kunnr
+                          CHANGING p_name  TYPE name1_gp.
+
+  DATA: l_wa_kna1 TYPE ty_kna1."local workarea
+* read name field from kna1 table
+  READ TABLE i_kna1 INTO l_wa_kna1
+             WITH KEY kunnr = p_kunnr BINARY SEARCH.
+  IF sy-subrc EQ 0.
+    "customer name
+    p_name = l_wa_kna1-name1.
+  ENDIF.
+  CLEAR: l_wa_kna1.
+ENDFORM.                    " F_PROCESS_KNA1_DATA
+*&---------------------------------------------------------------------*
+*&      Form  F_CAL_PAYDT
+*&---------------------------------------------------------------------*
+*       calculate the Payment Due date
+*----------------------------------------------------------------------*
+FORM f_cal_paydt  USING    fp_bsid  TYPE ty_bsid
+                  CHANGING fp_alv_paymnt_dt TYPE netdt.
+
+* Local data declaration
+  DATA: l_wa_faede TYPE faede."workarea for determining due date
+
+  CONSTANTS: l_c_check TYPE char1 VALUE 'X',"Constant for check
+             l_c_koart TYPE koart VALUE 'D'."Account type for customer
+
+  CLEAR: l_wa_faede.
+* Logic to detrmine due date using baseline date
+* ++PERF MOD-006: left unchanged - optimization doc recommendation #5
+* says to keep this FM if business rules must match standard due-date
+* logic exactly, and not to change payment-due semantics without
+* functional sign-off. Not touched in this pass.
+  l_wa_faede-shkzg = fp_bsid-shkzg.
+  l_wa_faede-koart = l_c_koart.
+  l_wa_faede-zfbdt = fp_bsid-zfbdt.
+  l_wa_faede-zbd1t = fp_bsid-zbd1t.
+  l_wa_faede-zbd2t = fp_bsid-zbd2t.
+  l_wa_faede-zbd3t = fp_bsid-zbd3t.
+  l_wa_faede-rebzg = fp_bsid-rebzg.
+  l_wa_faede-bldat = fp_bsid-bldat.
+
+  CALL FUNCTION 'DETERMINE_DUE_DATE'
+    EXPORTING
+      i_faede                    = l_wa_faede
+      i_gl_faede                 = l_c_check
+    IMPORTING
+      e_faede                    = l_wa_faede
+    EXCEPTIONS
+      account_type_not_supported = 1
+      OTHERS                     = 2.
+
+  IF sy-subrc <> 0.
+    MESSAGE ID sy-msgid TYPE sy-msgty NUMBER sy-msgno
+                WITH sy-msgv1 sy-msgv2 sy-msgv3 sy-msgv4.
+  ENDIF.
+  fp_alv_paymnt_dt = l_wa_faede-netdt.
+ENDFORM.                    " F_CAL_PAYDT
+*&---------------------------------------------------------------------*
+*&      Form  F_GET_RAHD
+*&---------------------------------------------------------------------*
+*   Get DSD Route Settlement: Tour Header Data
+*----------------------------------------------------------------------*
+FORM f_get_rahd .
+
+  DATA :l_i_vbak_tmp TYPE STANDARD TABLE OF ty_vbak."Temp table for vbak
+
+  FIELD-SYMBOLS <l_fs_vbak> TYPE ty_vbak."FS for VBAK
+
+  IF NOT i_vbak IS INITIAL.
+    l_i_vbak_tmp[] = i_vbak[].
+    SORT l_i_vbak_tmp BY xblnr.
+    DELETE ADJACENT DUPLICATES FROM l_i_vbak_tmp COMPARING xblnr.
+  ENDIF.
+
+*To get Tour details concatenate 20 & visit List number and pass this
+*to RADH table
+  LOOP AT l_i_vbak_tmp ASSIGNING <l_fs_vbak>.
+    IF NOT <l_fs_vbak>-xblnr IS INITIAL.
+      CONCATENATE c_tour <l_fs_vbak>-xblnr INTO <l_fs_vbak>-xblnr.
+    ENDIF.
+  ENDLOOP.
+  IF <l_fs_vbak> IS ASSIGNED .
+    UNASSIGN <l_fs_vbak>.
+  ENDIF.
+
+*Get Driver Data
+  IF l_i_vbak_tmp IS NOT INITIAL.
+    SELECT tour_id
+           driver
+           codriver
+      FROM /dsd/hh_rahd
+      INTO TABLE i_rahd
+      FOR ALL ENTRIES IN l_i_vbak_tmp
+      WHERE tour_id EQ l_i_vbak_tmp-xblnr.
+    IF sy-subrc IS NOT INITIAL.
+      CLEAR i_rahd.
+    ENDIF.
+  ENDIF.
+  CLEAR: l_i_vbak_tmp[].
+* Begin of addition by S204711 for Defect 3552      MOD-001
+  l_i_vbak_tmp[] = i_vbak[].
+  SORT l_i_vbak_tmp BY ihrez.
+  DELETE ADJACENT DUPLICATES FROM l_i_vbak_tmp COMPARING ihrez.
+* Fetch the sales office name from tvkbt
+* ++BUGFIX MOD-006: this SELECT ... FOR ALL ENTRIES IN l_i_vbak_tmp
+* was the only FAE select in the whole program without an
+* "IS NOT INITIAL" guard on its driver table. PERFORM f_get_rahd is
+* called unconditionally, even when i_vbak ended up empty, so
+* l_i_vbak_tmp can legitimately be empty here - which makes ABAP drop
+* the FOR ALL ENTRIES restriction entirely instead of returning zero
+* rows, and can select the whole of TVKBT / cause a runtime dump. This
+* is very likely the runtime error reported for this program.
+  IF l_i_vbak_tmp IS NOT INITIAL.
+    SELECT spras   "Language
+           vkbur   "Sales Office
+           bezei   "Description
+      FROM tvkbt
+      INTO TABLE i_tvkbt
+      FOR ALL ENTRIES IN l_i_vbak_tmp
+      WHERE spras EQ sy-langu
+        AND vkbur EQ l_i_vbak_tmp-ihrez+0(4).
+    IF sy-subrc IS INITIAL.
+      SORT i_tvkbt BY vkbur.
+    ENDIF.
+  ENDIF.
+ENDFORM.                    " F_GET_RAHD
+*&---------------------------------------------------------------------*
+*&      Form  F_READ_RAHD
+*&---------------------------------------------------------------------*
+*   Fill the driver and Route detials
+*----------------------------------------------------------------------*
+
+FORM f_read_rahd  USING    fp_bsid TYPE ty_bsid
+                  CHANGING fp_driver_cd TYPE /dsd/hh_cofnr
+                           fp_route_cd  TYPE /dsd/hh_farnr
+                           fp_tour TYPE /dsd/hh_tour_id.
+
+  DATA : l_v_xblnr TYPE char32."Tour ID
+  FIELD-SYMBOLS : <l_fs_rahd> TYPE ty_rahd,"To read RAHD table
+                  <l_fs_rahd_sp> TYPE ty_rahd_sp,"To read RAHD spcl
+                  <l_fs_vbrp> TYPE ty_vbrp,"To read VBRP data
+                 <l_fs_vbak> TYPE ty_vbak."To read VBAK data
+
+  DATA : l_v_belnr TYPE belnr_d,
+* Begin of changes by S204711 for defect 3640/3641     MOD-002
+         l_r_blart TYPE RANGE OF blart,
+         l_wa_blart LIKE LINE OF l_r_blart.
+* End of changes by S204711 for defect 3640/3641     MOD-002
+  CONSTANTS : l_c_rv TYPE blart VALUE 'RV',
+              l_c_rw TYPE blart VALUE 'RW',
+              l_c_sa TYPE blart VALUE 'SA',
+* Begin of changes by S204711 for defect 3640/3641     MOD-002
+              l_c_xc TYPE blart VALUE 'XC',
+              l_c_xv TYPE blart VALUE 'XV'.
+
+* Populate document type range for FSV
+  CLEAR: l_wa_blart.
+  l_wa_blart-sign = c_sign.
+  l_wa_blart-option = c_option.
+  l_wa_blart-low = l_c_sa."Doc type SA
+  APPEND l_wa_blart TO l_r_blart.
+  CLEAR: l_wa_blart.
+
+  l_wa_blart-sign = c_sign.
+  l_wa_blart-option = c_option.
+  l_wa_blart-low = l_c_xc."Doc type SA
+  APPEND l_wa_blart TO l_r_blart.
+  CLEAR: l_wa_blart.
+
+  l_wa_blart-sign = c_sign.
+  l_wa_blart-option = c_option.
+  l_wa_blart-low = l_c_xv."Doc type SA
+  APPEND l_wa_blart TO l_r_blart.
+  CLEAR: l_wa_blart.
+* End of changes by S204711 for defect 3640/3641     MOD-002
+
+
+  IF fp_bsid-blart IN g_r_blart.
+    CONCATENATE c_tour fp_bsid-xblnr INTO l_v_xblnr."Tour ID
+    READ TABLE i_rahd_sp ASSIGNING <l_fs_rahd_sp>
+                         WITH KEY tour_id = l_v_xblnr
+                                 BINARY SEARCH.
+    IF sy-subrc IS INITIAL.
+      fp_driver_cd = <l_fs_rahd_sp>-codriver."Driver code
+      fp_route_cd = <l_fs_rahd_sp>-driver."ROute Code
+      fp_tour = l_v_xblnr.
+    ENDIF.
+  ELSE.
+    IF fp_bsid-blart EQ l_c_rv OR fp_bsid-blart EQ l_c_rw.
+      l_v_belnr = fp_bsid-belnr.
+* Begin of changes by S204711 for defect 3640/3641     MOD-002
+*    ELSEIF fp_bsid-blart EQ l_c_sa
+    ELSEIF fp_bsid-blart IN l_r_blart.
+* End of changes by S204711 for defect 3640/3641     MOD-002
+      l_v_belnr = fp_bsid-xblnr+0(10).
+    ELSE.
+      CLEAR l_v_belnr.
+    ENDIF.
+
+* Get the Sales Document from Invoice, then get the Visit List from
+* Sales Doc , using this visit list get DRiver/Route details.
+    READ TABLE i_vbrp ASSIGNING <l_fs_vbrp> WITH KEY
+                                 vbeln = l_v_belnr
+                                BINARY SEARCH .
+
+    IF sy-subrc IS INITIAL AND <l_fs_vbrp>-aubel IS NOT INITIAL.
+      READ TABLE i_vbak ASSIGNING <l_fs_vbak> WITH KEY
+                                  vbeln = <l_fs_vbrp>-aubel
+                                  BINARY SEARCH.
+
+      IF sy-subrc IS INITIAL AND <l_fs_vbak>-xblnr IS NOT INITIAL.
+*    Concatenate 20 & visit list no to get Tour ID
+        CONCATENATE c_tour <l_fs_vbak>-xblnr  INTO l_v_xblnr."Tour ID
+
+        READ TABLE i_rahd ASSIGNING <l_fs_rahd> WITH KEY
+                                     tour_id = l_v_xblnr
+                                     BINARY SEARCH.
+        IF sy-subrc IS INITIAL.
+          fp_driver_cd = <l_fs_rahd>-codriver."Driver code
+          fp_route_cd = <l_fs_rahd>-driver."ROute Code
+        ENDIF.
+      ENDIF.
+    ENDIF.
+  ENDIF.
+  IF <l_fs_vbak> IS ASSIGNED.
+    UNASSIGN <l_fs_vbak>.
+  ENDIF.
+  IF <l_fs_rahd> IS ASSIGNED.
+    UNASSIGN <l_fs_rahd>.
+  ENDIF.
+  IF <l_fs_vbrp> IS ASSIGNED.
+    UNASSIGN <l_fs_vbrp>.
+  ENDIF.
+  CLEAR: l_v_xblnr.
+
+ENDFORM.                    " F_READ_RAHD
+*&---------------------------------------------------------------------*
+*&      Form  F_READ_VBAK
+*&---------------------------------------------------------------------*
+*   Get Sales office and sales route
+*----------------------------------------------------------------------*
+FORM f_read_vbak  USING    fp_bsid TYPE ty_bsid
+                  CHANGING fp_vkbur TYPE vkbur
+                           fp_bezei TYPE bezei20
+                           fp_route TYPE /ccej/mdm_route.
+
+  DATA : l_v_belnr TYPE belnr_d,
+         l_wa_tvkbt   TYPE ty_tvkbt,
+         l_wa_vbkd_hdr TYPE ty_vbkd_hdr. "++PERF MOD-010
+
+  FIELD-SYMBOLS: <l_fs_vbrp> TYPE ty_vbrp,"To read VBRP data
+                 <l_fs_vbak> TYPE ty_vbak."To read VBAK data
+* ++PERF MOD-010: the nested LOOP AT i_vbkd WHERE vbeln = ... that used
+* to be here (once per output row - flagged as the single biggest ABAP
+* cost in AR_CURRENT_STATS_AMDP_Implementation_Guide.docx, ~330s in the
+* profiled run) is replaced by a single READ TABLE against GT_VBKD_HDR,
+* a header-level map (first non-initial IHREZ per VBELN) built once in
+* F_GET_DATA. Semantics are identical: both find the same first line
+* item in VBELN/POSNR order with a non-initial IHREZ.
+* Get the Sales Document from Invoice, then get the data from
+* Sales Doc
+  l_v_belnr = fp_bsid-belnr.
+  READ TABLE i_vbrp ASSIGNING <l_fs_vbrp> WITH KEY
+                               vbeln = l_v_belnr
+                              BINARY SEARCH .
+  IF sy-subrc IS INITIAL.
+**    BOC BY S172466 MOD-003
+*    READ TABLE i_vbak ASSIGNING <l_fs_vbak> WITH KEY
+*                                  vbeln = <l_fs_vbrp>-aubel
+*                                  BINARY SEARCH.
+*
+*    IF sy-subrc IS INITIAL.
+*      fp_vkbur = <l_fs_vbak>-ihrez+0(4). "Sales office
+*      fp_route = <l_fs_vbak>-ihrez+4(4). "Sales route
+*    ENDIF.
+    CLEAR l_wa_vbkd_hdr.
+    READ TABLE gt_vbkd_hdr INTO l_wa_vbkd_hdr
+               WITH KEY vbeln = <l_fs_vbrp>-aubel BINARY SEARCH.
+    IF sy-subrc IS INITIAL.
+      fp_vkbur = l_wa_vbkd_hdr-ihrez+0(4). "Sales office
+      fp_route = l_wa_vbkd_hdr-ihrez+4(4). "Sales route
+    ENDIF.
+**     EOC BY S172466 MOD-003
+  ELSE.
+    CLEAR: l_v_belnr.
+    l_v_belnr = fp_bsid-xblnr+0(10).
+    READ TABLE i_vbrp ASSIGNING <l_fs_vbrp> WITH KEY
+                                 vbeln = l_v_belnr
+                                BINARY SEARCH .
+    IF sy-subrc IS INITIAL.
+**       BOC BY S172466 MOD-003
+*      READ TABLE i_vbak ASSIGNING <l_fs_vbak> WITH KEY
+*                               vbeln = <l_fs_vbrp>-aubel
+*                               BINARY SEARCH.
+*      IF sy-subrc IS INITIAL.
+*        fp_vkbur = <l_fs_vbak>-ihrez+0(4)."Sales office
+*        fp_route = <l_fs_vbak>-ihrez+4(4)."Sales route
+*      ENDIF.
+      CLEAR l_wa_vbkd_hdr.
+      READ TABLE gt_vbkd_hdr INTO l_wa_vbkd_hdr
+                 WITH KEY vbeln = <l_fs_vbrp>-aubel BINARY SEARCH.
+      IF sy-subrc IS INITIAL.
+        fp_vkbur = l_wa_vbkd_hdr-ihrez+0(4)."Sales office
+        fp_route = l_wa_vbkd_hdr-ihrez+4(4)."Sales route
+      ENDIF.
+    ENDIF.
+  ENDIF.
+* Get the sales office description
+  READ TABLE i_tvkbt INTO l_wa_tvkbt
+                     WITH KEY vkbur = fp_vkbur
+                     BINARY SEARCH.
+  IF sy-subrc IS INITIAL.
+    fp_bezei = l_wa_tvkbt-bezei. "Sales office name
+  ENDIF.
+  CLEAR: l_v_belnr.
+ENDFORM.                    " F_READ_VBAK

@@ -1,0 +1,150 @@
+*&---------------------------------------------------------------------*
+*& Report  /CCEJ/RDFIARR_AR_CURRENT_STATS
+*&
+*&---------------------------------------------------------------------*
+************************************************************************
+* Program Name      : /CCEJ/RDFIARR_AR_CURRENT_STATS                   *
+* Program Title     : Report Program for AR current status list        *
+* Program Type      : Executable program                               *
+* Program Desc.     : At the time of DSD list up all of account        *
+*                     receivable open item current status document     *
+* Date              : 29 April 2017                                    *
+* Author            : Shikha Sharma                                    *
+* Transport Number  : MCRK9A0HAT                                       *
+* RICEF ID /Gap     : Gap 3890                                         *
+* Release           : June Monthly '2017                               *
+*----------------------------------------------------------------------*
+*       =========== MODIFICATION LOG ===========                       *
+*&---------------------------------------------------------------------*
+* Mod No.            : 001                                             *
+* Date               : 04th July 2017                                  *
+* Author             : Kundan Kumar                                    *
+* Change Reference   : 8000024643                                      *
+* Transport Number   : MCRK9A0PU1                                      *
+* Change Description : Defect 3552-CR to add 4 new fields(Sales Office,*
+*                      Sales office name,Sales route, GL account code) *
+*                      in existing AR status list report.              *
+*&---------------------------------------------------------------------*
+* Mod No.           : MOD-002                                          *
+* Date              : 24-Aug-2017                                      *
+* Author            : Kundan-S204711                                   *
+* Change Reference  : 8000025474                                       *
+* Transport Number  : MCRK9A0W5K                                       *
+* Change Request    : Defect#3640/Defect#3641                          *
+* Change Description: Add sold to customer and description in output   *
+*                     Populate route code,driver code for doc types    *
+*                     XC and XV.                                       *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-003                                          *
+* Date              : 15-Nov-2017                                      *
+* Author            : Monica-S172466                                   *
+* Change Reference  : 2000018535                                       *
+* Transport Number  : DCRK9A15P5                                       *
+* Change Request    : Defect#4368                                      *
+* Change Description: Change logic for picking reference field from    *
+*table VBAk to VBKD                                                    *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-004                                          *
+* Date              : 14-Apr-2020                                      *
+* Author            : Kundan-S204711                                   *
+* Change Reference  : 8000004967                                       *
+* Transport Number  : MJRK906857                                       *
+* Change Request    : Defect 9000007756                                *
+* Change Description: GL account Code not displaying fully in output   *
+*                     file when processing in batch mode.              *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-005                                          *
+* Date              : 12-Oct-2023                                      *
+* Author            : Titash Roy <EJX9004357>                          *
+* Change Reference  : 8000014318                                       *
+* Transport Number  : MJRK923680                                       *
+* Change Request    : Defect 9000023573                                *
+* Change Description: Data extraction based on Online settlement Flag. *
+*----------------------------------------------------------------------*
+REPORT /ccej/rdfiarr_ar_current_stats MESSAGE-ID /ccej/rtr
+                                   NO STANDARD PAGE HEADING.
+
+*&---------------------------------------------------------------------*
+*& Top Include  for Global Declarations
+*&---------------------------------------------------------------------*
+INCLUDE /ccej/rdfiarr_ar_curstat_top.
+*&---------------------------------------------------------------------*
+*&  Include  for Selection-Screen
+*&---------------------------------------------------------------------*
+INCLUDE /ccej/rdfiarr_ar_curstat_sel.
+*&---------------------------------------------------------------------*
+*&  Include  for Subroutines
+*&---------------------------------------------------------------------*
+INCLUDE /ccej/rdfiarr_ar_curstat_form.
+
+*&---------------------------------------------------------------------*
+*&  Event Initialization
+*&---------------------------------------------------------------------*
+INITIALIZATION.
+*&---------------------------------------------------------------------*
+*&  Clear global Variables
+*&---------------------------------------------------------------------*
+  PERFORM f_clear_global_data.
+*&---------------------------------------------------------------------*
+*&  Event At SELECTION-SCREEN
+*&---------------------------------------------------------------------*
+AT SELECTION-SCREEN ON s_bukrs.
+*&  Authority Check of user
+  PERFORM f_authority_check.
+
+* validate customer code ( Payer )
+AT SELECTION-SCREEN ON s_payer.
+  IF s_payer IS NOT INITIAL.
+    PERFORM f_validate_payer.
+  ENDIF.
+
+* validate customer_code ( Bill to )
+AT SELECTION-SCREEN ON s_billto.
+  IF s_billto IS NOT INITIAL.
+    PERFORM f_validate_billto.
+  ENDIF.
+
+* validate delivery plant code
+AT SELECTION-SCREEN ON s_delplt.
+  IF s_delplt IS NOT INITIAL.
+    PERFORM f_validate_plant.
+  ENDIF.
+
+* validate billing plant code
+AT SELECTION-SCREEN ON s_bilplt.
+  IF s_bilplt IS NOT INITIAL.
+    PERFORM f_validate_bill_plant.
+  ENDIF.
+
+* validate Delivery slip attach category
+AT SELECTION-SCREEN ON s_vrsdg .
+  IF s_vrsdg IS NOT INITIAL.
+    PERFORM f_validate_slip_cat.
+  ENDIF.
+
+*&---------------------------------------------------------------------*
+*&  Event Start-of-Selection
+*&---------------------------------------------------------------------*
+START-OF-SELECTION.
+*&---------------------------------------------------------------------*
+*&  Fetch Data
+*&---------------------------------------------------------------------*
+  PERFORM f_get_data.
+*&---------------------------------------------------------------------*
+*&  Process Data
+*&---------------------------------------------------------------------*
+  PERFORM f_process_data.
+*&---------------------------------------------------------------------*
+*&  Event End-of-Selection
+*&---------------------------------------------------------------------*
+END-OF-SELECTION.
+*&---------------------------------------------------------------------*
+*&  Prepare Fieldcat & Call ALV
+*&---------------------------------------------------------------------*
+  IF NOT i_final IS INITIAL.
+
+*  Field Catalog
+    PERFORM f_prepare_fcat.
+*  ALV Call
+    PERFORM f_call_alv.
+  ENDIF.

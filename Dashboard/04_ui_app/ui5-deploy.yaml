@@ -1,0 +1,21 @@
+specVersion: "3.0"
+metadata:
+  name: zarcs.dashboard
+type: application
+builder:
+  resources:
+    excludes: ["/test/**", "/localService/**"]
+  customTasks:
+    - name: deploy-to-abap
+      afterTask: generateCachebusterInfo
+      configuration:
+        target:
+          url: https://<host>:<port>
+          client: "<client>"
+        app:
+          name: ZARCS_DASH            # BSP application, max 15 characters
+          description: AR Current Status dashboard
+          package: <package>
+          transport: <transport request>
+        exclude: ["/test/"]
+        ignoreCertError: true

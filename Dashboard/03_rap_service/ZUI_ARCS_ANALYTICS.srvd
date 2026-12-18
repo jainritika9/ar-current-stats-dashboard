@@ -1,0 +1,4 @@
+@EndUserText.label: 'AR current status - analytics (dashboard)'
+define service ZUI_ARCS_ANALYTICS {
+  expose ZI_ARCS_OpenItemCube as ArCurrentStatsAnalytics;
+}

@@ -1,0 +1,251 @@
+{
+  "_version": "1.40.0",
+  "sap.app": {
+    "id": "zarcs.dashboard",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "dataSources": {
+      "mainService": {
+        "uri": "/sap/opu/odata4/sap/zui_arcs_ana_o4/srvd/sap/zui_arcs_analytics/0001/",
+        "type": "OData",
+        "settings": {
+          "annotations": [
+            "localAnnotations"
+          ],
+          "odataVersion": "4.0"
+        }
+      },
+      "localAnnotations": {
+        "uri": "annotations/annotation.xml",
+        "type": "ODataAnnotation",
+        "settings": {
+          "localUri": "annotations/annotation.xml"
+        }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "ARCurrentStats-display": {
+          "semanticObject": "ARCurrentStats",
+          "action": "display",
+          "title": "{{appTitle}}",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": false
+    }
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "sap.ovp.app.Main",
+      "type": "XML",
+      "id": "mainView"
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.ovp": {},
+        "sap.ui.core": {},
+        "sap.m": {},
+        "sap.ui.export": {},
+        "sap.viz": {},
+        "sap.ui.comp": {}
+      }
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "zarcs.dashboard.i18n.i18n",
+          "supportedLocales": [
+            "",
+            "ja"
+          ],
+          "fallbackLocale": ""
+        }
+      },
+      "mainModel": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true,
+          "groupId": "$auto"
+        }
+      }
+    },
+    "extends": {
+      "extensions": {
+        "sap.ui.controllerExtensions": {
+          "sap.ovp.app.Main": {
+            "controllerName": "zarcs.dashboard.ext.MainExt"
+          }
+        }
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    }
+  },
+  "sap.ovp": {
+    "globalFilterModel": "mainModel",
+    "globalFilterEntitySet": "ArCurrentStatsAnalytics",
+    "containerLayout": "resizable",
+    "enableLiveFilter": false,
+    "chartSettings": {
+      "showDataLabel": true
+    },
+    "cards": {
+      "arcs_total": {
+        "model": "mainModel",
+        "template": "sap.ovp.cards.v4.charts.analytical",
+        "settings": {
+          "title": "{{cTotal}}",
+          "subTitle": "{{cTotalSub}}",
+          "entitySet": "ArCurrentStatsAnalytics",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#total",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#total",
+          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.DataPoint#total",
+          "defaultSpan": {
+            "cols": 1,
+            "rows": 40
+          }
+        }
+      },
+      "arcs_aging": {
+        "model": "mainModel",
+        "template": "sap.ovp.cards.v4.charts.analytical",
+        "settings": {
+          "title": "{{cAging}}",
+          "subTitle": "{{cAgingSub}}",
+          "entitySet": "ArCurrentStatsAnalytics",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#aging",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#aging",
+          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.DataPoint#aging",
+          "defaultSpan": {
+            "cols": 1,
+            "rows": 40
+          }
+        }
+      },
+      "arcs_plant": {
+        "model": "mainModel",
+        "template": "sap.ovp.cards.v4.charts.analytical",
+        "settings": {
+          "title": "{{cPlant}}",
+          "subTitle": "{{cPlantSub}}",
+          "entitySet": "ArCurrentStatsAnalytics",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#plant",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#plant",
+          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.DataPoint#plant",
+          "defaultSpan": {
+            "cols": 1,
+            "rows": 40
+          }
+        }
+      },
+      "arcs_collector": {
+        "model": "mainModel",
+        "template": "sap.ovp.cards.v4.charts.analytical",
+        "settings": {
+          "title": "{{cCollector}}",
+          "subTitle": "{{cCollectorSub}}",
+          "entitySet": "ArCurrentStatsAnalytics",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#collector",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#collector",
+          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.DataPoint#collector",
+          "defaultSpan": {
+            "cols": 1,
+            "rows": 40
+          }
+        }
+      },
+      "arcs_office": {
+        "model": "mainModel",
+        "template": "sap.ovp.cards.v4.charts.analytical",
+        "settings": {
+          "title": "{{cOffice}}",
+          "subTitle": "{{cOfficeSub}}",
+          "entitySet": "ArCurrentStatsAnalytics",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#office",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#office",
+          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.DataPoint#office",
+          "defaultSpan": {
+            "cols": 1,
+            "rows": 40
+          }
+        }
+      },
+      "arcs_paymethod": {
+        "model": "mainModel",
+        "template": "sap.ovp.cards.v4.charts.analytical",
+        "settings": {
+          "title": "{{cPayMethod}}",
+          "subTitle": "{{cPayMethodSub}}",
+          "entitySet": "ArCurrentStatsAnalytics",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#paymethod",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#paymethod",
+          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.DataPoint#paymethod",
+          "defaultSpan": {
+            "cols": 1,
+            "rows": 40
+          }
+        }
+      },
+      "arcs_doctype": {
+        "model": "mainModel",
+        "template": "sap.ovp.cards.v4.charts.analytical",
+        "settings": {
+          "title": "{{cDocType}}",
+          "subTitle": "{{cDocTypeSub}}",
+          "entitySet": "ArCurrentStatsAnalytics",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#doctype",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#doctype",
+          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.DataPoint#doctype",
+          "defaultSpan": {
+            "cols": 1,
+            "rows": 40
+          }
+        }
+      },
+      "arcs_trend": {
+        "model": "mainModel",
+        "template": "sap.ovp.cards.v4.charts.analytical",
+        "settings": {
+          "title": "{{cTrend}}",
+          "subTitle": "{{cTrendSub}}",
+          "entitySet": "ArCurrentStatsAnalytics",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#trend",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#trend",
+          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.DataPoint#trend",
+          "defaultSpan": {
+            "cols": 1,
+            "rows": 40
+          }
+        }
+      }
+    }
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "analytical"
+  }
+}

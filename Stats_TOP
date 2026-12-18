@@ -1,0 +1,494 @@
+************************************************************************
+* Program Name      : /CCEJ/RDFIARR_AR_CURRENT_STATS                   *
+* Program Title     : Report Program for AR current status list        *
+* Program Type      : Executable program                               *
+* Program Desc.     : At the time of DSD list up all of account        *
+*                     receivable open item current status document     *
+* Date              : 29 April 2017                                    *
+* Author            : Shikha Sharma                                    *
+* Transport Number  : MCRK9A0HAT                                       *
+* RICEF ID /Gap     : Gap 3890                                         *
+* Release           : June Monthly '2017                               *
+*----------------------------------------------------------------------*
+*       =========== MODIFICATION LOG ===========                       *
+*&---------------------------------------------------------------------*
+* Mod No.            : 001                                             *
+* Date               : 04th July 2017                                  *
+* Author             : Kundan Kumar                                    *
+* Change Reference   : 8000024643                                      *
+* Transport Number   : MCRK9A0PU1                                      *
+* Change Description : Defect 3552-CR to add 4 new fields(Sales Office,*
+*                      Sales office name,Sales route, GL account code) *
+*                      in existing AR status list report.              *
+*&---------------------------------------------------------------------*
+* Mod No.           : MOD-002                                          *
+* Date              : 24-Aug-2017                                      *
+* Author            : Kundan-S204711                                   *
+* Change Reference  : 8000025474                                       *
+* Transport Number  : MCRK9A0W5K                                       *
+* Change Request    : Defect#3640/Defect#3641                          *
+* Change Description: Add sold to customer and description in output   *
+*                     Populate route code,driver code for doc types    *
+*                     XC and XV.                                       *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-003                                          *
+* Date              : 15-Nov-2017                                      *
+* Author            : Monica-S172466                                   *
+* Change Reference  : 2000018535                                       *
+* Transport Number  : DCRK9A15P5                                       *
+* Change Request    : Defect#4368                                      *
+* Change Description: Change logic for picking reference field from    *
+*table VBAk to VBKD                                                    *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-004                                          *
+* Date              : 14-Apr-2020                                      *
+* Author            : Kundan-S204711                                   *
+* Change Reference  : 8000004967                                       *
+* Transport Number  : MJRK906857                                       *
+* Change Request    : Defect 9000007756                                *
+* Change Description: GL account Code not displaying fully in output   *
+*                     file when processing in batch mode.              *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-005                                          *
+* Date              : 12-Oct-2023                                      *
+* Author            : Titash Roy <EJX9004357>                          *
+* Change Reference  : 8000014318                                       *
+* Transport Number  : MJRK923680                                       *
+* Change Request    : Defect 9000023573                                *
+* Change Description: Data extraction based on Online settlement Flag. *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-006                                          *
+* Date              : 05-Aug-2026                                      *
+* Author            : AI-assisted optimization pass                    *
+* Change Reference  : S4_Code_Optimizations_AR_CURRENT_STATS.docx      *
+* Transport Number  : <to be assigned by developer>                    *
+* Change Description: S/4HANA performance review - see full rationale  *
+*                     in NEW_CCEJ_RDFIARR_AR_CURSTAT_FORM header. The   *
+*                     table-type changes originally made in THIS       *
+*                     include (HASHED for I_KNA1/I_LIKP/I_T053B/       *
+*                     I_T053W, SORTED for several more, plus a new     *
+*                     GT_VBKD_HDR table) all caused runtime/syntax     *
+*                     errors when tested and have been fully reverted  *
+*                     - see MOD-007 and MOD-008 below. This include    *
+*                     now declares every internal table exactly as in  *
+*                     the original version.                            *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-007                                          *
+* Date              : 06-Aug-2026                                      *
+* Author            : AI-assisted optimization pass                    *
+* Change Reference  : Follow-up to MOD-006                             *
+* Transport Number  : <to be assigned by developer>                    *
+* Change Description: I_KNVV, I_KNB1, I_RAHD, I_VBRP, I_VBAK, I_VBKD,  *
+*                     I_RAHD_SP and I_TVKBT were declared as SORTED    *
+*                     tables under MOD-006; this caused a runtime      *
+*                     error when tested, so all 8 were reverted back   *
+*                     to plain STANDARD TABLE.                         *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-008                                          *
+* Date              : 06-Aug-2026                                      *
+* Author            : AI-assisted optimization pass                    *
+* Change Reference  : Follow-up to MOD-006/MOD-007                     *
+* Transport Number  : <to be assigned by developer>                    *
+* Change Description: I_KNA1, I_LIKP, I_T053B and I_T053W (declared    *
+*                     HASHED under MOD-006) and GT_VBKD_HDR (a new     *
+*                     HASHED table added under MOD-006) also caused a  *
+*                     syntax error when tested ("addition TABLE was    *
+*                     not specified" on READ TABLE ... WITH TABLE KEY  *
+*                     against a HASHED table). I_KNA1/I_LIKP/I_T053B/  *
+*                     I_T053W are reverted to plain STANDARD TABLE;    *
+*                     GT_VBKD_HDR and TY_VBKD_HDR are removed entirely *
+*                     (F_READ_VBAK is back to its original logic - see *
+*                     NEW_CCEJ_RDFIARR_AR_CURSTAT_FORM). Every internal *
+*                     table in this program is now a plain STANDARD    *
+*                     TABLE, exactly as in the original version.       *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-009                                          *
+* Date              : 06-Aug-2026                                      *
+* Author            : AI-assisted optimization pass                    *
+* Change Reference  : Log_CCEJ_RDFIARR_AR_CURRENT_STATS.xlsx (SQL      *
+*                     trace analysis)                                  *
+* Transport Number  : <to be assigned by developer>                    *
+* Change Description: No changes needed in this include - the trace-   *
+*                     driven fix (added company-code filter on the     *
+*                     /CCEJ/TZKTSD0005 select) is entirely inside      *
+*                     NEW_CCEJ_RDFIARR_AR_CURSTAT_FORM. See that       *
+*                     include's header for the full trace analysis.    *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-010                                          *
+* Date              : 06-Aug-2026                                      *
+* Author            : AI-assisted optimization pass                    *
+* Change Reference  : AR_CURRENT_STATS_AMDP_Implementation_Guide.docx   *
+*                     Phase 1 ("Quick ABAP Fixes")                     *
+* Transport Number  : <to be assigned by developer>                    *
+* Change Description: Added TY_VBKD_HDR / GT_VBKD_HDR (plain STANDARD  *
+*                     TABLE - see FORM include note on why not HASHED) *
+*                     for F_READ_VBAK's rewritten lookup, and          *
+*                     TY_USER_BUFFER / I_USER_BUFFER to cache          *
+*                     BAPI_USER_GET_DETAIL results by username. See    *
+*                     NEW_CCEJ_RDFIARR_AR_CURSTAT_FORM header for the  *
+*                     full rationale.                                  *
+*----------------------------------------------------------------------*
+* Mod No.           : MOD-011                                          *
+* Date              : 06-Aug-2026                                      *
+* Author            : AI-assisted optimization pass                    *
+* Change Reference  : AR_CURRENT_STATS_AMDP_Implementation_Guide.docx   *
+*                     Phase 2 ("AMDP Push-Down")                       *
+* Transport Number  : <to be assigned by developer>                    *
+* Change Description: No changes needed in this include - see          *
+*                     NEW_CCEJ_CL_AR_CURRENT_STATS_AMDP for the new     *
+*                     AMDP class and NEW_CCEJ_RDFIARR_AR_CURSTAT_FORM   *
+*                     header for why its caller example was kept out   *
+*                     of the live includes.                            *
+*----------------------------------------------------------------------*
+*&---------------------------------------------------------------------*
+*&  Include           /CCEJ/RDFIARR_AR_CURSTAT_TOP
+*&---------------------------------------------------------------------*
+
+
+" *****Code Remediation changes S4 2025_1_A Conversion **begin of change by EJX9007359 04.06.2026 for ATC
+* txt20 TYPE txt25,"text
+* Begin of changes by S204711 for defect 3640     MOD-002
+* End of changes by S204711 for defect 3640     MOD-002
+* Begin of addition by S204711 for Defect 3552      MOD-001
+* End of addition by S204711 for Defect 3552      MOD-001
+* BOC BY S172466 MOD-003
+* EOC BY S172466 MOD-003
+TYPES : BEGIN OF ty_bukrs,
+          bukrs TYPE bukrs, "company code
+        END OF ty_bukrs,
+
+        BEGIN OF ty_kunnr,
+          kunnr TYPE kunnr," customer
+        END OF ty_kunnr,
+
+        BEGIN OF ty_kvgr2,
+          kvgr2 TYPE kvgr2," Separate Invoice Indicator
+        END OF ty_kvgr2,
+
+        BEGIN OF ty_werks,
+          werks TYPE werks_ext,"plant code
+        END OF ty_werks,
+
+        BEGIN OF ty_kna1,
+          kunnr TYPE kunnr," customer
+          name1 TYPE name1_gp,"name
+          ktokd TYPE ktokd, " Customer Account Group ++MOD-005
+        END OF ty_kna1,
+
+        BEGIN OF ty_knvv,
+           kunnr TYPE kunnr," customer
+           vwerk TYPE dwerk_ext,"delivery plant
+           vkbur TYPE vkbur, "Sales office "++MOD-001
+           kvgr2 TYPE kvgr2,"invoice indicator
+          "Negotiation Window Plant Code
+          /ccej/knvv_zkznegwerks TYPE /ccej/knvv_zkznegwerks,
+          "Billing Plant code
+          /ccej/knvv_zkzblgwerks TYPE /ccej/knvv_zkzblgwerks,
+          "Claim the person in Charge Code
+          /ccej/knvv_zkzblloprcd TYPE /ccej/knvv_zkzblloprcd,
+        END OF ty_knvv,
+
+        BEGIN OF ty_sitecode,
+           bukrs TYPE bukrs,"company code
+           zkzwerks TYPE /ccej/mdm_site,"plant
+           zkzpltnamea TYPE /ccej/mdm_abbr,"name
+        END OF ty_sitecode,
+
+        BEGIN OF ty_knb1,
+            kunnr TYPE kunnr,"customer
+            bukrs TYPE bukrs,"compant code
+            sregl TYPE sregl,"Selection Rule for Payment Advices
+            vrsdg TYPE vrsdg,"Reason Code Conversion Version
+        END OF ty_knb1,
+
+        BEGIN OF ty_t053b,
+          sregl TYPE sregl,"Selection Rule for Payment Advices
+          txt20 TYPE CHAR25,"text
+        END OF ty_t053b,
+
+        BEGIN OF ty_t053w,
+          vrsdg TYPE vrsdg,"  Reason Code Conversion Version
+          vrstx	TYPE vrstx,"Reason code conversion version name
+        END OF ty_t053w,
+
+        BEGIN OF ty_bsid,
+          bukrs   TYPE bukrs,     "company code
+          kunnr   TYPE kunnr,     "payer
+          belnr   TYPE belnr_d,   "Invoice number
+          budat   TYPE budat,     "posting date
+          bldat   TYPE bldat,     "DOCUMENT DATE
+          cpudt   TYPE cpudt,"Day On Which Accounting Doc Was Entered
+          xblnr   TYPE xblnr1,    "reference number
+          blart   TYPE blart,     "document type
+          shkzg   TYPE shkzg,"Debit/Credit Indicator
+          wrbtr   TYPE wrbtr,     "amount
+          sgtxt   TYPE sgtxt,     "Item Text
+          saknr   TYPE saknr,     "GL account Code
+          zfbdt   TYPE dzfbdt,    "cut off date
+          zterm TYPE dzterm,"payment term
+          zbd1t TYPE dzbd1t,"Cash discount days 1
+          zbd2t TYPE dzbd2t,"Cash discount days 2
+          zbd3t TYPE dzbd3t,"Net Payment Terms Period
+          zlsch   TYPE dzlsch,    "payment method
+          rebzg   TYPE rebzg,     "Number of the Invoices
+          xref1   TYPE kunnr,     "customer code (bill to)
+          xref2 TYPE xref2,"Sold-To
+          xref3   TYPE kunnr,     "customer code (ship to)
+          zflag   TYPE char1,     "Online settlement flag  "++MOD-005
+        END OF ty_bsid,
+
+        BEGIN OF ty_vbrk,
+          vbeln TYPE vbeln_vf,"Billing Document
+          xblnr TYPE vbeln_vl,"Ref Document Number
+        END OF ty_vbrk,
+
+        BEGIN OF ty_likp,
+          vbeln TYPE vbeln_vl,"delivery
+          lfdat TYPE lfdat_v,"date
+        END OF ty_likp,
+
+        BEGIN OF ty_tvv2t,
+          kvgr2 TYPE kvgr2,"  Separate Invoice Indicator
+          bezei TYPE bezei20,"Description
+        END OF ty_tvv2t,
+
+        BEGIN OF ty_pa0002,
+         pernr TYPE persno,"personal number
+         fnamk  TYPE p22j_pfnmk," First name (Katakana)
+         lnamk  TYPE p22j_plnmk," Last name (Katakana)
+        END OF ty_pa0002,
+
+        BEGIN OF  ty_udmbpsegments,
+          partner TYPE bu_partner,"partner
+          "Collection Specialist
+          coll_specialist TYPE bdm_coll_specialist,
+        END OF ty_udmbpsegments,
+
+        BEGIN OF ty_pernr,
+         pernr TYPE persno,"personal number
+        END OF ty_pernr,
+
+        BEGIN OF ty_final,
+          bukrs           TYPE bukrs,"company code
+          payer	          TYPE kunnr,"Customer code ( Payer )
+          payer_name      TYPE kna1-name1,"Customer name(Payer name)
+          bill_to	        TYPE bsid-xref1," Customer code(bill to)
+          bill_to_name    TYPE kna1-name1,"Customer code(bill to name)
+          sold_to         TYPE xref2,"Sold-To Customer
+          sold_nm         TYPE name1_gp,"Sold-To description
+          delv_plant      TYPE knvv-vwerk,"Delivering Plant
+          delv_plant_name	TYPE /ccej/mdm_abbr,"Delivery Plant name
+          delv_date	      TYPE lfdat,"delivery date
+          ship_to         TYPE bsid-xref3,"customer code(ship to)
+          ship_to_name    TYPE kna1-name1,"customer code(ship to name)
+          driver_cd       TYPE /dsd/hh_cofnr,"Driver code
+          driver_nm       TYPE name1_gp,"Driver name
+          route_cd        TYPE /dsd/hh_farnr,"Route code
+          route_nm        TYPE name1_gp,"Route name
+          belnr           TYPE bsid-belnr, "Invoice number
+          doc_type        TYPE bsid-blart,"document type
+          pos_date        TYPE bsid-budat,"posting date
+          cutoff_date     TYPE bsid-zfbdt,"cutoff date
+          due_date        TYPE netdt,"payment due date
+          doc_date        TYPE bsid-bldat,"docuemnt date
+          amt_total       TYPE mc_alfzt,"char14,"Amount total
+          inv_send        TYPE t053b-txt20,"invoice end method
+          inv_format      TYPE char25,"invoice format
+          delv_slip       TYPE t053w-vrstx,"delivery slip attach
+          "sales plant code
+          sales_plt_code  TYPE knvv-/ccej/knvv_zkznegwerks,
+          "sales plant NAME
+          sales_plt_name  TYPE /ccej/mdm_abbr,
+          "Billing plant code
+          bill_plnt       TYPE /ccej/knvv_zkzblgwerks,
+          bill_plt_nam    TYPE /ccej/mdm_abbr,
+          "sales REP's employee code
+          rep_emp_code    TYPE knvv-/ccej/knvv_zkzblloprcd,
+          rep_emp_name    TYPE pa0002-fnamk,"sales REP's name
+          "collection specialist (payer )
+          coll_payer      TYPE udmbpsegments-coll_specialist,
+          coll_payer_name TYPE sy-uname,"collection specialist (payer )
+          pay_mthd        TYPE bsid-zlsch,"payment method
+          vkbur           TYPE vkbur,     "Sales Office
+          bezei           TYPE bezei20,   "Sales Office name
+          zkzpdcroute     TYPE /ccej/mdm_route, "Sales Route
+          saknr           TYPE saknr,     "GL account code
+          xblnr           TYPE bsid-xblnr,"reference number
+          text            TYPE bsid-sgtxt,"Text
+          check TYPE char1, "Check for multiple select
+        END OF ty_final,
+
+        BEGIN OF ty_rahd,
+         tour_id  TYPE /dsd/hh_tour_id,
+         driver   TYPE /dsd/hh_farnr,
+         codriver TYPE /dsd/hh_cofnr,
+        END OF ty_rahd,
+
+        BEGIN OF ty_vbrp,
+         vbeln TYPE vbeln_va,
+         posnr TYPE posnr_vf,
+         aubel TYPE vbeln_va,
+        END OF ty_vbrp,
+
+       BEGIN OF ty_vbak,
+        vbeln TYPE vbeln,
+        ihrez TYPE ihrez,
+        xblnr TYPE char32,
+       END OF ty_vbak,
+       BEGIN OF ty_vbkd,
+         vbeln TYPE vbeln,
+         posnr TYPE posnr,
+         ihrez TYPE ihrez,
+         END OF ty_vbkd,
+
+* Begin of addition by AI-assisted optimization pass MOD-010 ++PERF
+* Header-level (VBELN only) map of the first non-initial IHREZ found
+* per sales document, built once in F_GET_DATA and used by
+* F_READ_VBAK instead of a nested LOOP AT i_vbkd WHERE vbeln = ...
+* per output row - see AR_CURRENT_STATS_AMDP_Implementation_Guide.docx
+* Phase 1 / MOD-010. Deliberately a plain STANDARD TABLE + BINARY
+* SEARCH (see the DATA declaration below), matching every other
+* look-up table in this program, after the HASHED-table variant of
+* this same idea failed to compile under MOD-006/MOD-008.
+        BEGIN OF ty_vbkd_hdr,
+         vbeln TYPE vbeln,
+         ihrez TYPE ihrez,
+        END OF ty_vbkd_hdr,
+* End of addition by AI-assisted optimization pass MOD-010
+
+* Small buffer so BAPI_USER_GET_DETAIL (called once per output row to
+* resolve the collection specialist's display name) is only called
+* once per distinct username instead of once per row - see MOD-010.
+        BEGIN OF ty_user_buffer,
+         uname TYPE bapibname-bapibname,
+         name  TYPE sy-uname,
+        END OF ty_user_buffer,
+
+        BEGIN OF ty_rahd_sp,
+         tour_id  TYPE /dsd/hh_tour_id,
+         obj_id   TYPE /dsd/hh_doc_typ,
+         driver   TYPE /dsd/hh_farnr,
+         codriver TYPE /dsd/hh_cofnr,
+         plant    TYPE werks_d,
+        END OF ty_rahd_sp,
+        BEGIN OF ty_tvkbt,
+          spras TYPE spras, "Language key
+          vkbur TYPE vkbur, "Sales office
+          bezei TYPE bezei20, "Sales office name
+        END OF ty_tvkbt,
+
+        BEGIN OF ty_sroute,
+          zkzkunnr TYPE /ccej/mdm_kunnr, "Customer
+          zkzpdcroute TYPE /ccej/mdm_route, "Sales route
+        END OF ty_sroute.
+" *****Code Remediation changes S4 2025_1_A Conversion **end of change by EJX9007359 04.06.2026 for ATC
+* End of addition by S204711 for Defect 3552      MOD-001
+
+TYPES : tb_kunnr TYPE STANDARD TABLE OF ty_kunnr,
+        tb_bukrs TYPE RANGE OF bukrs,
+        tb_bsid  TYPE STANDARD TABLE OF ty_bsid.
+
+* ++MOD-008: HASHED table types (I_KNA1, I_LIKP, I_T053B, I_T053W) and
+* GT_VBKD_HDR from MOD-006 also caused a runtime/syntax error when
+* tested ("addition TABLE was not specified" on READ TABLE ... WITH
+* TABLE KEY against a HASHED table), so they have been reverted too,
+* on top of the MOD-007 SORTED-table revert. Every internal table in
+* this program is now a plain STANDARD TABLE again, exactly as in the
+* original version - see the FORM include for the restored SORT /
+* BINARY SEARCH statements and the restored F_READ_VBAK logic.
+DATA  : i_final     TYPE STANDARD TABLE OF ty_final,"##NEEDED
+        i_fieldcat  TYPE slis_t_fieldcat_alv,"##NEEDED
+        i_bsid      TYPE STANDARD TABLE OF ty_bsid,"##NEEDED
+        i_data      TYPE STANDARD TABLE OF ty_bsid,"##NEEDED
+        i_knvv      TYPE STANDARD TABLE OF ty_knvv,"##NEEDED
+        i_kna1      TYPE STANDARD TABLE OF ty_kna1,"##NEEDED
+        i_vbrk      TYPE STANDARD TABLE OF ty_vbrk,"##NEEDED
+        i_knb1      TYPE STANDARD TABLE OF ty_knb1,"##NEEDED
+        i_likp      TYPE STANDARD TABLE OF ty_likp,"##NEEDED
+        i_rahd      TYPE STANDARD TABLE OF ty_rahd ##needed,
+        i_vbrp      TYPE STANDARD TABLE OF ty_vbrp ##needed,
+        i_vbak      TYPE STANDARD TABLE OF ty_vbak ##needed,
+        i_vbkd      TYPE STANDARD TABLE OF ty_vbkd ##needed, " MOD-003
+        i_t053b     TYPE STANDARD TABLE OF ty_t053b,"##NEEDED
+        i_tvv2t     TYPE STANDARD TABLE OF ty_tvv2t,"##NEEDED
+        i_t053w     TYPE STANDARD TABLE OF ty_t053w,"##NEEDED
+        i_pa0002    TYPE STANDARD TABLE OF ty_pa0002,"##NEEDED
+        i_rahd_sp   TYPE STANDARD TABLE OF ty_rahd_sp ##needed,
+        i_udmbpsegments TYPE STANDARD TABLE OF
+                ty_udmbpsegments,"##NEEDED
+        i_sitecode  TYPE STANDARD TABLE OF ty_sitecode,"##NEEDED
+* Begin of addition by S204711 for Defect 3552      MOD-001
+        i_tvkbt     TYPE STANDARD TABLE OF ty_tvkbt,"##NEEDED
+        i_sroute    TYPE STANDARD TABLE OF ty_sroute."##NEEDED
+* End of addition by S204711 for Defect 3552      MOD-001
+
+* Begin of addition by AI-assisted optimization pass MOD-010    ++PERF
+DATA: gt_vbkd_hdr    TYPE STANDARD TABLE OF ty_vbkd_hdr,"##NEEDED
+      i_user_buffer  TYPE STANDARD TABLE OF ty_user_buffer."##NEEDED
+* End of addition by AI-assisted optimization pass MOD-010
+
+DATA: g_r_range       TYPE RANGE OF belnr_d,"Range for belnr
+      g_r_blart       TYPE RANGE OF blart."Range for document type
+
+* Variable declaration to be used in Select-option variables
+DATA  : v_bukrs         TYPE bsid-bukrs,  "company code
+        v_payer         TYPE isjpinvsumpayer,  "PAyer
+        v_billto        TYPE isjpinvsumrecip,  "Bill To
+        v_delplant      TYPE knvv-vwerk,  "Delivery Plant
+        v_budat         TYPE bsid-budat,  "Posting Date
+        v_netdt         TYPE isjpinvsumit-netdt,  "Payment Due Date
+        v_bilplant      TYPE knvv-/ccej/knvv_zkzblgwerks,"billing Plant
+        v_vrsdg         TYPE knb1-vrsdg,  "Delivery Slip Attach Catego
+        v_blart         TYPE bsid-blart, "Document Type
+        v_osflag TYPE /ccej/tzktsd0005-zkzonlineflg. "Online settlement flag "++MOD-005
+
+CONSTANTS: c_error      TYPE char1        VALUE 'E',
+           c_sign       TYPE char1        VALUE 'I',"sign
+           c_option     TYPE char2        VALUE 'EQ',"option
+           c_object     TYPE  xuobject    VALUE  'F_BKPF_BUK',
+           c_activity   TYPE  xufield     VALUE  'ACTVT',
+           c_bukrs      TYPE  xufield     VALUE  'BUKRS',
+           c_display    TYPE  c LENGTH 2  VALUE  '03',
+           c_tour   TYPE char2      VALUE '20',"Tour no
+           c_payer TYPE slis_fieldname VALUE 'PAYER',
+           c_payer_name TYPE slis_fieldname VALUE 'PAYER_NAME',
+           c_billto TYPE slis_fieldname VALUE 'BILL_TO',
+           c_billto_name TYPE slis_fieldname VALUE 'BILL_TO_NAME',
+           c_delv_plant TYPE slis_fieldname VALUE 'DELV_PLANT',
+           c_delv_plant_name TYPE slis_fieldname VALUE 'DELV_PLANT_NAME',
+           c_delv_date  TYPE slis_fieldname VALUE 'DELV_DATE',
+           c_shipto  TYPE slis_fieldname VALUE 'SHIP_TO',
+           c_shipto_name  TYPE slis_fieldname VALUE 'SHIP_TO_NAME',
+           c_doc_type  TYPE slis_fieldname VALUE 'DOC_TYPE',
+           c_pos_date TYPE slis_fieldname VALUE 'POS_DATE',
+           c_cutoff_date TYPE slis_fieldname VALUE 'CUTOFF_DATE',
+           c_due_date TYPE slis_fieldname VALUE 'DUE_DATE',
+           c_doc_date TYPE slis_fieldname VALUE 'DOC_DATE',
+           c_belnr TYPE slis_fieldname VALUE 'BELNR',
+           c_amt_total TYPE slis_fieldname VALUE 'AMT_TOTAL',
+           c_inv_send TYPE slis_fieldname VALUE 'INV_SEND',
+           c_inv_format TYPE slis_fieldname VALUE 'INV_FORMAT',
+           c_delv_slip TYPE slis_fieldname VALUE 'DELV_SLIP',
+           c_sales_plt_code TYPE slis_fieldname VALUE 'SALES_PLT_CODE',
+           c_sales_plt_name TYPE slis_fieldname VALUE 'SALES_PLT_NAME',
+           c_bill_plnt      TYPE slis_fieldname VALUE 'BILL_PLNT',
+           c_bill_plnt_nam  TYPE slis_fieldname VALUE 'BILL_PLT_NAM',
+           c_rep_emp_code TYPE slis_fieldname VALUE 'REP_EMP_CODE',
+           c_rep_emp_name TYPE slis_fieldname VALUE 'REP_EMP_NAME',
+           c_coll_payer TYPE slis_fieldname VALUE 'COLL_PAYER',
+           c_coll_payer_name TYPE slis_fieldname VALUE 'COLL_PAYER_NAME',
+           c_pay_mthd TYPE slis_fieldname VALUE 'PAY_MTHD',
+           c_xblnr TYPE slis_fieldname VALUE 'XBLNR',
+           c_text TYPE slis_fieldname VALUE 'TEXT',
+           c_right TYPE c VALUE 'R',
+           c_credit TYPE shkzg VALUE 'H',
+* Begin of addition by S204711 for Defect 3552      MOD-001
+           c_soff  TYPE slis_fieldname VALUE 'VKBUR',"Sales office
+           c_sname TYPE slis_fieldname VALUE 'BEZEI',"Sales offc name
+           c_srout TYPE slis_fieldname VALUE 'ZKZPDCROUTE',"Sales rout
+           c_code  TYPE slis_fieldname VALUE 'SAKNR',"GL account code
+* End of addition by S204711 for Defect 3552      MOD-001
+* Begin of changes by S204711 for defect 3640     MOD-002
+           c_soldto   TYPE slis_fieldname VALUE 'SOLD_TO',
+           c_sold_nam TYPE slis_fieldname VALUE 'SOLD_NM'.
+* Begin of changes by S204711 for defect 3640     MOD-002

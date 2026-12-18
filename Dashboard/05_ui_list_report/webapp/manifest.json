@@ -1,0 +1,54 @@
+{
+  "_version": "1.40.0",
+  "sap.app": {
+    "id": "zarcs.list",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": { "version": "1.0.0" },
+    "title": "AR Current Status - Items",
+    "dataSources": {
+      "mainService": {
+        "uri": "/sap/opu/odata4/sap/zui_arcs_list_o4/srvd/sap/zui_arcs_list/0001/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0" }
+      }
+    },
+    "crossNavigation": { "inbounds": { "ARCurrentStatsList-display": {
+      "semanticObject": "ARCurrentStatsList", "action": "display", "title": "AR Current Status - Items",
+      "signature": { "parameters": {}, "additionalParameters": "allowed" } } } }
+  },
+  "sap.ui": { "technology": "UI5", "deviceTypes": { "desktop": true, "tablet": true, "phone": false } },
+  "sap.ui5": {
+    "dependencies": { "minUI5Version": "1.120.0", "libs": { "sap.fe.templates": {}, "sap.m": {}, "sap.ui.core": {} } },
+    "models": {
+      "i18n": { "type": "sap.ui.model.resource.ResourceModel", "settings": { "bundleName": "zarcs.list.i18n.i18n" } },
+      "": { "dataSource": "mainService", "preload": true,
+            "settings": { "operationMode": "Server", "autoExpandSelect": true, "earlyRequests": true, "groupId": "$auto" } }
+    },
+    "routing": {
+      "routes": [
+        { "pattern": ":?query:", "name": "ArCurrentStatsList", "target": "ArCurrentStatsList" },
+        { "pattern": "ArCurrentStats({key}):?query:", "name": "ArCurrentStatsObjectPage", "target": "ArCurrentStatsObjectPage" }
+      ],
+      "targets": {
+        "ArCurrentStatsList": {
+          "type": "Component", "id": "ArCurrentStatsList", "name": "sap.fe.templates.ListReport",
+          "options": { "settings": {
+            "contextPath": "/ArCurrentStats",
+            "variantManagement": "Page",
+            "initialLoad": "Disabled",
+            "navigation": { "ArCurrentStats": { "detail": { "route": "ArCurrentStatsObjectPage" } } },
+            "controlConfiguration": { "@com.sap.vocabularies.UI.v1.LineItem": {
+              "tableSettings": { "type": "GridTable", "selectionMode": "Multi", "enableExport": true, "condensedTableLayout": true } } }
+          } }
+        },
+        "ArCurrentStatsObjectPage": {
+          "type": "Component", "id": "ArCurrentStatsObjectPage", "name": "sap.fe.templates.ObjectPage",
+          "options": { "settings": { "contextPath": "/ArCurrentStats" } }
+        }
+      }
+    },
+    "contentDensities": { "compact": true, "cozy": true }
+  },
+  "sap.fiori": { "registrationIds": [], "archeType": "transactional" }
+}

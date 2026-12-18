@@ -1,0 +1,20 @@
+specVersion: "3.0"
+metadata:
+  name: zarcs.dashboard
+type: application
+server:
+  customMiddleware:
+    - name: fiori-tools-proxy
+      afterMiddleware: compression
+      configuration:
+        ignoreCertErrors: true            # self-signed certificate on the dev system
+        ui5:
+          path: [/resources, /test-resources]
+          url: https://ui5.sap.com
+          version: "1.120.0"              # = UI5 version of the target server
+        backend:
+          - path: /sap
+            url: https://<host>:<port>    # S/4HANA system (dev), replace
+            client: "<client>"
+    - name: fiori-tools-appreload
+      afterMiddleware: compression
