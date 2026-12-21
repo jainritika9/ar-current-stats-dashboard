@@ -13,6 +13,7 @@
  * executed against a live system. Verify in the app preview (npm start) first.
  */
 sap.ui.define([
+  "sap/ui/core/Core",
   "sap/ui/core/mvc/Controller",
   "sap/ui/core/Element",
   "sap/ui/model/Filter",
@@ -22,7 +23,7 @@ sap.ui.define([
   "sap/m/Text", "sap/m/Title", "sap/m/Toolbar", "sap/m/ToolbarSpacer", "sap/m/SegmentedButton",
   "sap/m/SegmentedButtonItem", "sap/m/MessageToast", "sap/m/ObjectNumber",
   "sap/ui/export/Spreadsheet", "sap/ui/export/library", "sap/m/ScrollContainer"
-], function (Controller, Element, Filter, FilterOperator, JSONModel, Dialog, Button, Table, Column,
+], function (Core, Controller, Element, Filter, FilterOperator, JSONModel, Dialog, Button, Table, Column,
              ColumnListItem, Text, Title, Toolbar, ToolbarSpacer, SegmentedButton, SegmentedButtonItem,
              MessageToast, ObjectNumber, Spreadsheet, exportLibrary, ScrollContainer) {
   "use strict";
@@ -78,6 +79,8 @@ sap.ui.define([
     onInit: function () {
       var that = this;
       this._enhanceTries = 0;
+      // subscribed before the cards are created, so it runs first and they all see the added filter
+      Core.getEventBus().subscribe("OVPGlobalfilter", "OVPGlobalFilterSeacrhfired", this._addStandardScope, this);   // (sic) OVP event name
       this.getView().addEventDelegate({
         onAfterRendering: function () {
           that._applyDefaults();
@@ -92,7 +95,8 @@ sap.ui.define([
     },
 
     // Posting date is mandatory (S_BUDAT OBLIGATORY in the report): default = current month.
-    // Default scope = report default (online-settlement flag blank) -> IsStandardScope = X.
+    // The report's standard scope (IsStandardScope = X) is not set here: because "Adapt Filters" would count a filter nobody can see.
+    // _addStandardScope adds it to what the cards receive.
     _applyDefaults: function () {
       var that = this;
       if (this._defaultsDone) { return; }
@@ -102,7 +106,6 @@ sap.ui.define([
         try {
           oBar.setFilterValues("CompanyCode", "EQ", DEFAULT_COMPANY_CODE);
           oBar.setFilterValues("PostingDate", "BT", [DEFAULT_DATE_FROM, ymd(new Date())]);   // one array argument
-          oBar.setFilterValues("IsStandardScope", "EQ", DEFAULT_SCOPE);
           ok = true;
         } catch (e) { ok = false; }                            // filter fields not created yet
       }
@@ -112,6 +115,20 @@ sap.ui.define([
       }
       this._defaultsDone = true;
       setTimeout(function () { oBar.triggerSearch(); }, 500);   // same as pressing "Go"
+    },
+
+    // OVP hands one filter array to every card (header figure and chart); extend it in place.
+    // The cards read the AND group inside it, so the scope has to go into that group.
+    _addStandardScope: function (sChannel, sEvent, aFilters) {
+      if (!Array.isArray(aFilters)) { return; }
+      var oGroup = aFilters[0];
+      var aTarget = oGroup && oGroup.aFilters && oGroup.bAnd ? oGroup.aFilters : aFilters;
+      if (aTarget.some(function (f) { return f && f.sPath === "IsStandardScope"; })) { return; }
+      aTarget.push(new Filter("IsStandardScope", FilterOperator.EQ, DEFAULT_SCOPE));
+    },
+
+    onExit: function () {
+      Core.getEventBus().unsubscribe("OVPGlobalfilter", "OVPGlobalFilterSeacrhfired", this._addStandardScope, this);
     },
 
     _currentFilters: function () {
@@ -249,6 +266,7 @@ sap.ui.define([
     _openDialog: function (sCard, oRow, sMeasure, aText) {
       var that = this;
       var aFilters = this._currentFilters().slice();
+      this._addStandardScope(null, null, aFilters);             // same scope as the cards
       var aTitle = (aText || []).slice();
       if (oRow) {
         POINT_KEYS[sCard].forEach(function (sProp) {
