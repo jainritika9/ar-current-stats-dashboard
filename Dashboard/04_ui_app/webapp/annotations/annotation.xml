@@ -604,12 +604,12 @@
   </Annotations>
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DeliveryPlant">
     <Annotation Term="Common.Text" Path="DeliveryPlantName">
-      <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextLast"/>
+      <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextSeparate"/>
     </Annotation>
   </Annotations>
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/BillingPlant">
     <Annotation Term="Common.Text" Path="BillingPlantName">
-      <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextLast"/>
+      <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextSeparate"/>
     </Annotation>
   </Annotations>
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DeliverySlipCategory">
