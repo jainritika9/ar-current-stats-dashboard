@@ -114,7 +114,19 @@ sap.ui.define([
         return;
       }
       this._defaultsDone = true;
-      setTimeout(function () { oBar.triggerSearch(); }, 500);   // same as pressing "Go"
+      setTimeout(function () { that._search(oBar, 1); }, 500);
+    },
+
+    // Same as pressing "Go". The filter bar rejects the call while it is still loading (slow logon or metadata): try again.
+    _search: function (oBar, iTry) {
+      var that = this;
+      var fnRetry = function () {
+        if (iTry < 15) { setTimeout(function () { that._search(oBar, iTry + 1); }, 1000); }
+      };
+      try {
+        var oResult = oBar.triggerSearch();
+        if (oResult && oResult.catch) { oResult.catch(fnRetry); }
+      } catch (e) { fnRetry(); }
     },
 
     // OVP hands one filter array to every card (header figure and chart); extend it in place.
