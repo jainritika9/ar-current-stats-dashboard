@@ -192,7 +192,7 @@ sap.ui.define([
           if (!oBox || !oBox.insertItem) { return; }
           oViz.data("arcsDone", true);
           oViz.setVizProperties({                                 // full amounts instead of 7M / 67K
-            plotArea: { dataLabel: { visible: true, formatString: "#,##0" } },
+            plotArea: { dataLabel: { visible: true, formatString: "#,##0", hideWhenOverlap: sCard === "arcs_trend" } },   // a value on every bar, however small; month labels would overlap
             valueAxis: { label: { formatString: "#,##0" } },
             valueAxis2: { label: { formatString: "#,##0" } }
           });

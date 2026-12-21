@@ -162,7 +162,6 @@
           "entitySet": "ArCurrentStatsAnalytics",
           "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#plant",
           "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#plant",
-          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.DataPoint#plant",
           "defaultSpan": {
             "cols": 1,
             "rows": 40
@@ -178,7 +177,6 @@
           "entitySet": "ArCurrentStatsAnalytics",
           "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#collector",
           "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#collector",
-          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.DataPoint#collector",
           "defaultSpan": {
             "cols": 1,
             "rows": 40
