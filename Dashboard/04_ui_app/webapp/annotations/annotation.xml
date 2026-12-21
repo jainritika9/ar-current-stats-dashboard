@@ -408,7 +408,7 @@
         <PropertyPath>DocumentType</PropertyPath>
         <PropertyPath>NetDueDate</PropertyPath>
         <PropertyPath>BillingPlant</PropertyPath>
-        <PropertyPath>DeliverySlipAttach</PropertyPath>
+        <PropertyPath>DeliverySlipCategory</PropertyPath>
         <PropertyPath>IsOnlineSettlement</PropertyPath>
       </Collection>
     </Annotation>
@@ -481,6 +481,7 @@
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DeliveryPlant"><Annotation Term="Common.Label" String="Delivery Plant"/></Annotations>
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/BillingPlant"><Annotation Term="Common.Label" String="Billing Plant"/></Annotations>
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DeliverySlipAttach"><Annotation Term="Common.Label" String="Delivery Slip Attach"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DeliverySlipCategory"><Annotation Term="Common.Label" String="Delivery Slip Attach"/></Annotations>
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/IsOnlineSettlement"><Annotation Term="Common.Label" String="Online Settlement Flag"/></Annotations>
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/SalesOffice"><Annotation Term="Common.Label" String="Sales Office"/></Annotations>
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/AgingBucket"><Annotation Term="Common.Label" String="Aging"/></Annotations>
@@ -490,6 +491,98 @@
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/OverdueAmount"><Annotation Term="Common.Label" String="Overdue Amount (JPY)"/></Annotations>
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/NotDueAmount"><Annotation Term="Common.Label" String="Not Due Amount (JPY)"/></Annotations>
 
-    </Schema>
+    
+  <!-- search helps of the filter bar (entity sets exposed by the service definition) -->
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/CompanyCode">
+    <Annotation Term="Common.ValueList">
+      <Record Type="Common.ValueListType">
+        <PropertyValue Property="CollectionPath" String="CompanyCodeVH"/>
+        <PropertyValue Property="Parameters"><Collection>
+          <Record Type="Common.ValueListParameterInOut"><PropertyValue Property="LocalDataProperty" PropertyPath="CompanyCode"/><PropertyValue Property="ValueListProperty" String="CompanyCode"/></Record>
+          <Record Type="Common.ValueListParameterDisplayOnly"><PropertyValue Property="ValueListProperty" String="CompanyCodeName"/></Record>
+        </Collection></PropertyValue>
+      </Record>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/Payer">
+    <Annotation Term="Common.ValueList">
+      <Record Type="Common.ValueListType">
+        <PropertyValue Property="CollectionPath" String="CustomerVH"/>
+        <PropertyValue Property="Parameters"><Collection>
+          <Record Type="Common.ValueListParameterInOut"><PropertyValue Property="LocalDataProperty" PropertyPath="Payer"/><PropertyValue Property="ValueListProperty" String="Customer"/></Record>
+          <Record Type="Common.ValueListParameterDisplayOnly"><PropertyValue Property="ValueListProperty" String="CustomerName"/></Record>
+        </Collection></PropertyValue>
+      </Record>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/BillToCustomer">
+    <Annotation Term="Common.ValueList">
+      <Record Type="Common.ValueListType">
+        <PropertyValue Property="CollectionPath" String="CustomerVH"/>
+        <PropertyValue Property="Parameters"><Collection>
+          <Record Type="Common.ValueListParameterInOut"><PropertyValue Property="LocalDataProperty" PropertyPath="BillToCustomer"/><PropertyValue Property="ValueListProperty" String="Customer"/></Record>
+          <Record Type="Common.ValueListParameterDisplayOnly"><PropertyValue Property="ValueListProperty" String="CustomerName"/></Record>
+        </Collection></PropertyValue>
+      </Record>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DeliveryPlant">
+    <Annotation Term="Common.ValueList">
+      <Record Type="Common.ValueListType">
+        <PropertyValue Property="CollectionPath" String="PlantVH"/>
+        <PropertyValue Property="Parameters"><Collection>
+          <Record Type="Common.ValueListParameterInOut"><PropertyValue Property="LocalDataProperty" PropertyPath="DeliveryPlant"/><PropertyValue Property="ValueListProperty" String="Plant"/></Record>
+          <Record Type="Common.ValueListParameterDisplayOnly"><PropertyValue Property="ValueListProperty" String="PlantName"/></Record>
+        </Collection></PropertyValue>
+      </Record>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/BillingPlant">
+    <Annotation Term="Common.ValueList">
+      <Record Type="Common.ValueListType">
+        <PropertyValue Property="CollectionPath" String="PlantVH"/>
+        <PropertyValue Property="Parameters"><Collection>
+          <Record Type="Common.ValueListParameterInOut"><PropertyValue Property="LocalDataProperty" PropertyPath="BillingPlant"/><PropertyValue Property="ValueListProperty" String="Plant"/></Record>
+          <Record Type="Common.ValueListParameterDisplayOnly"><PropertyValue Property="ValueListProperty" String="PlantName"/></Record>
+        </Collection></PropertyValue>
+      </Record>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DocumentType">
+    <Annotation Term="Common.ValueList">
+      <Record Type="Common.ValueListType">
+        <PropertyValue Property="CollectionPath" String="DocumentTypeVH"/>
+        <PropertyValue Property="Parameters"><Collection>
+          <Record Type="Common.ValueListParameterInOut"><PropertyValue Property="LocalDataProperty" PropertyPath="DocumentType"/><PropertyValue Property="ValueListProperty" String="AccountingDocumentType"/></Record>
+          <Record Type="Common.ValueListParameterDisplayOnly"><PropertyValue Property="ValueListProperty" String="AccountingDocumentTypeName"/></Record>
+          <Record Type="Common.ValueListParameterDisplayOnly"><PropertyValue Property="ValueListProperty" String="Language"/></Record>
+        </Collection></PropertyValue>
+      </Record>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DeliverySlipCategory">
+    <Annotation Term="Common.ValueList">
+      <Record Type="Common.ValueListType">
+        <PropertyValue Property="CollectionPath" String="DeliverySlipVH"/>
+        <PropertyValue Property="Parameters"><Collection>
+          <Record Type="Common.ValueListParameterInOut"><PropertyValue Property="LocalDataProperty" PropertyPath="DeliverySlipCategory"/><PropertyValue Property="ValueListProperty" String="DeliverySlipCategory"/></Record>
+          <Record Type="Common.ValueListParameterDisplayOnly"><PropertyValue Property="ValueListProperty" String="DeliverySlipName"/></Record>
+        </Collection></PropertyValue>
+      </Record>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/IsOnlineSettlement">
+    <Annotation Term="Common.ValueList">
+      <Record Type="Common.ValueListType">
+        <PropertyValue Property="CollectionPath" String="OnlineSettlementVH"/>
+        <PropertyValue Property="Parameters"><Collection>
+          <Record Type="Common.ValueListParameterInOut"><PropertyValue Property="LocalDataProperty" PropertyPath="IsOnlineSettlement"/><PropertyValue Property="ValueListProperty" String="IsOnlineSettlement"/></Record>
+          <Record Type="Common.ValueListParameterDisplayOnly"><PropertyValue Property="ValueListProperty" String="FlagText"/></Record>
+        </Collection></PropertyValue>
+      </Record>
+    </Annotation>
+    <Annotation Term="Common.ValueListWithFixedValues" Bool="true"/>
+  </Annotations>
+</Schema>
   </edmx:DataServices>
 </edmx:Edmx>
