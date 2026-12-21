@@ -21,10 +21,10 @@ sap.ui.define([
   "sap/m/Dialog", "sap/m/Button", "sap/m/Table", "sap/m/Column", "sap/m/ColumnListItem",
   "sap/m/Text", "sap/m/Title", "sap/m/Toolbar", "sap/m/ToolbarSpacer", "sap/m/SegmentedButton",
   "sap/m/SegmentedButtonItem", "sap/m/MessageToast", "sap/m/ObjectNumber",
-  "sap/ui/export/Spreadsheet", "sap/ui/export/library"
+  "sap/ui/export/Spreadsheet", "sap/ui/export/library", "sap/m/ScrollContainer"
 ], function (Controller, Element, Filter, FilterOperator, JSONModel, Dialog, Button, Table, Column,
              ColumnListItem, Text, Title, Toolbar, ToolbarSpacer, SegmentedButton, SegmentedButtonItem,
-             MessageToast, ObjectNumber, Spreadsheet, exportLibrary) {
+             MessageToast, ObjectNumber, Spreadsheet, exportLibrary, ScrollContainer) {
   "use strict";
 
   var ENTITY_SET = "ArCurrentStatsAnalytics";
@@ -60,7 +60,7 @@ sap.ui.define([
     ["BillingPlant", "Billing Plant"], ["BillingPlantName", "Billing Plant Name"], ["RepEmployee", "Billing Resp."],
     ["RepEmployeeName", "Billing Resp. Name"], ["CollectionSpecialist", "Collection Specialist"],
     ["CollectionSpecialistName", "Collection Specialist Name"], ["PaymentMethod", "Payment Method"],
-    ["ReferenceDocument", "Reference"], ["ItemText", "Text"], ["SalesOffice", "Sales Office"],
+    ["ReferenceDocument", "Reference"], ["SalesOffice", "Sales Office"],
     ["SalesOfficeName", "Sales Office Name"], ["SalesRoute", "Sales Route"], ["GLAccount", "GL Account"],
     ["DaysPastDue", "Days Past Due", "number"]
   ];
@@ -120,6 +120,7 @@ sap.ui.define([
     _currentFilters: function () {
       var oBar = this._filterBar();
       var f = oBar && oBar.getFilters && oBar.getFilters();
+      f = f && f.filters ? f.filters : f;                       // FilterBarAPI returns { filters: [..], parameters: {} }
       return f ? (Array.isArray(f) ? f : [f]) : [];
     },
 
@@ -133,36 +134,61 @@ sap.ui.define([
       }, 1000);
     },
 
+    // The OVP card header always abbreviates ("67 K"); re-bind it with a full-number formatter.
+    _showFullHeaderAmounts: function () {
+      Element.registry.filter(function (e) { return e.isA("sap.m.NumericContent") && /kpiNumberValue/.test(e.getId()); })
+        .forEach(function (oNum) {
+          var oInfo = oNum.getBindingInfo("value");
+          if (oNum.data("arcsFull") || !oInfo || !oInfo.parts || !oInfo.parts[0].path) { return; }
+          oNum.data("arcsFull", true);
+          oNum.setTruncateValueTo(30);
+          oNum.bindProperty("value", {
+            path: oInfo.parts[0].path, model: oInfo.parts[0].model, targetType: "any",
+            formatter: function (v) {
+              return v === null || v === undefined || v === "" ? "" : Number(v).toLocaleString("en-US", { maximumFractionDigits: 0 });
+            }
+          });
+        });
+    },
+
     _enhanceCards: function () {
       var that = this;
+      this._showFullHeaderAmounts();
       Element.registry.filter(function (e) { return e.isA("sap.viz.ui5.controls.VizFrame"); })
         .forEach(function (oViz) {
           if (oViz.data("arcsDone")) { return; }
           var sCard = that._cardIdOf(oViz);
           if (!sCard || !POINT_KEYS[sCard]) { return; }
-          var oParent = oViz.getParent();
-          if (!oParent || !(oParent.insertItem || oParent.insertContent)) { return; }
+          var oChart = oViz.getParent();                         // OVPVizDataHandler wraps the chart
+          var oBox = oChart && oChart.getParent();               // VBox "vbLayout" of the card
+          if (!oBox || !oBox.insertItem) { return; }
           oViz.data("arcsDone", true);
+          oViz.setVizProperties({                                 // full amounts instead of 7M / 67K
+            plotArea: { dataLabel: { visible: true, formatString: "#,##0" } },
+            valueAxis: { label: { formatString: "#,##0" } },
+            valueAxis2: { label: { formatString: "#,##0" } }
+          });
 
           var oTable = null;
           var oSeg = new SegmentedButton({
             selectedKey: "chart",
-            items: [new SegmentedButtonItem({ key: "chart", icon: "sap-icon://vertical-bar-chart" }),
-                    new SegmentedButtonItem({ key: "table", icon: "sap-icon://table-view" })],
+            items: [new SegmentedButtonItem({ key: "chart", icon: "sap-icon://vertical-bar-chart", tooltip: "Chart" }),
+                    new SegmentedButtonItem({ key: "table", icon: "sap-icon://table-view", tooltip: "Table" })],
             selectionChange: function (oEvt) {
               var bTable = oEvt.getParameter("item").getKey() === "table";
-              oViz.setVisible(!bTable);
+              if (oTable) { oTable.destroy(); oTable = null; }
               if (bTable) {
-                if (oTable) { oParent.removeItem ? oParent.removeItem(oTable) : oParent.removeContent(oTable); oTable.destroy(); }
-                oTable = that._cardTable(oViz);
-                oParent.addItem ? oParent.addItem(oTable) : oParent.addContent(oTable);
-              } else if (oTable) { oTable.setVisible(false); }
+                var iHeight = oChart.getDomRef() ? oChart.getDomRef().offsetHeight : 0;
+                oTable = new ScrollContainer({ vertical: true, horizontal: true, width: "100%",
+                  height: (iHeight || 300) + "px", content: [that._cardTable(oViz)] });
+                oBox.addItem(oTable);
+              }
+              oChart.setVisible(!bTable);
             }
           });
           var oList = new Button({ icon: "sap-icon://list", tooltip: "Line items", type: "Transparent",
             press: function () { that._openDialog(sCard, null, null); } });
-          var oBar = new Toolbar({ content: [new ToolbarSpacer(), oSeg, oList] });
-          oParent.insertItem ? oParent.insertItem(oBar, 0) : oParent.insertContent(oBar, 0);
+          oBox.insertItem(new Toolbar({ content: [new ToolbarSpacer(), oSeg, oList] }), 0);
 
           // click on a bar / slice / stack -> list dialog for exactly that selection
           oViz.attachSelectData(function (oEvt) {
@@ -183,25 +209,32 @@ sap.ui.define([
       return null;
     },
 
-    // table view of the chart: one row per dimension value, one column per measure, plus total
+    // table view of the chart: the same grouped rows the chart shows, plus a total line
     _cardTable: function (oViz) {
-      var oDs = oViz.getDataset && oViz.getDataset();
-      var oBinding = oDs && oDs.getBinding("data");
-      var aCtx = (oBinding && oBinding.getCurrentContexts && oBinding.getCurrentContexts()) || [];
-      var aRows = aCtx.map(function (c) { return c.getObject(); });
-      var aDim = (oDs.getDimensions && oDs.getDimensions() || []).map(function (d) { return d.getBindingPath ? d.getBindingPath("value") : d.getName(); });
-      var aMea = (oDs.getMeasures && oDs.getMeasures() || []).map(function (m) { return m.getBindingPath ? m.getBindingPath("value") : m.getName(); });
-      var oT = new Table({ growing: true, growingThreshold: 50 });
-      aDim.concat(aMea).concat(aMea.length > 1 ? ["Total"] : []).forEach(function (s) {
-        oT.addColumn(new Column({ header: new Text({ text: s }) }));
+      var oDs = oViz.getDataset();
+      var oBinding = oDs.getBinding("data");
+      var aRows = ((oBinding && oBinding.getCurrentContexts()) || []).map(function (c) { return c.getObject(); });
+      var path = function (o, sProp) {
+        var i = o.getBindingInfo(sProp);
+        return i && i.parts && i.parts[0] ? i.parts[0].path : null;
+      };
+      var aDim = oDs.getDimensions().map(function (d) {
+        return { label: d.getName(), path: path(d, "displayValue") || path(d, "value") };
       });
+      var aMea = oDs.getMeasures().map(function (m) { return { label: m.getName(), path: path(m, "value") }; });
+      var fmt = function (v) { return (Number(v) || 0).toLocaleString(); };
+      var oT = new Table({ sticky: ["ColumnHeaders"] });
+      aDim.forEach(function (c) { oT.addColumn(new Column({ header: new Text({ text: c.label }) })); });
+      aMea.forEach(function (c) { oT.addColumn(new Column({ hAlign: "End", header: new Text({ text: c.label }) })); });
+      var aSum = aMea.map(function () { return 0; });
       aRows.forEach(function (r) {
-        var cells = aDim.map(function (d) { return new Text({ text: r[d] }); });
-        var tot = 0;
-        aMea.forEach(function (m) { tot += Number(r[m]) || 0; cells.push(new ObjectNumber({ number: Number(r[m] || 0).toLocaleString() })); });
-        if (aMea.length > 1) { cells.push(new ObjectNumber({ number: tot.toLocaleString() })); }
+        var cells = aDim.map(function (c) { return new Text({ text: String(r[c.path] === undefined ? "" : r[c.path]) }); });
+        aMea.forEach(function (c, i) { aSum[i] += Number(r[c.path]) || 0; cells.push(new Text({ text: fmt(r[c.path]) })); });
         oT.addItem(new ColumnListItem({ cells: cells }));
       });
+      var aTotal = aDim.map(function (c, i) { return new Title({ text: i ? "" : "Total", level: "H6" }); });
+      aSum.forEach(function (v) { aTotal.push(new Title({ text: fmt(v), level: "H6" })); });
+      oT.addItem(new ColumnListItem({ cells: aTotal }));
       return oT;
     },
 

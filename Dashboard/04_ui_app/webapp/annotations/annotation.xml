@@ -123,6 +123,7 @@
     <Annotation Term="UI.DataPoint" Qualifier="total">
       <Record Type="UI.DataPointType">
         <PropertyValue Property="Value" Path="OpenAmount"/>
+        <PropertyValue Property="ValueFormat"><Record Type="UI.NumberFormat"><PropertyValue Property="ScaleFactor" Decimal="1"/><PropertyValue Property="NumberOfFractionalDigits" Int="0"/></Record></PropertyValue>
       </Record>
     </Annotation>
     <!-- arcs_aging -->
@@ -147,6 +148,7 @@
     <Annotation Term="UI.DataPoint" Qualifier="aging">
       <Record Type="UI.DataPointType">
         <PropertyValue Property="Value" Path="OpenAmount"/>
+        <PropertyValue Property="ValueFormat"><Record Type="UI.NumberFormat"><PropertyValue Property="ScaleFactor" Decimal="1"/><PropertyValue Property="NumberOfFractionalDigits" Int="0"/></Record></PropertyValue>
       </Record>
     </Annotation>
     <!-- arcs_plant -->
@@ -171,13 +173,14 @@
     <Annotation Term="UI.DataPoint" Qualifier="plant">
       <Record Type="UI.DataPointType">
         <PropertyValue Property="Value" Path="OverdueAmount"/>
+        <PropertyValue Property="ValueFormat"><Record Type="UI.NumberFormat"><PropertyValue Property="ScaleFactor" Decimal="1"/><PropertyValue Property="NumberOfFractionalDigits" Int="0"/></Record></PropertyValue>
         <PropertyValue Property="Criticality" EnumMember="UI.CriticalityType/Negative"/>
       </Record>
     </Annotation>
     <!-- arcs_collector -->
     <Annotation Term="UI.Chart" Qualifier="collector">
       <Record Type="UI.ChartDefinitionType">
-        <PropertyValue Property="ChartType" EnumMember="UI.ChartType/ColumnStacked"/>
+        <PropertyValue Property="ChartType" EnumMember="UI.ChartType/Combination"/>
         <PropertyValue Property="Dimensions"><Collection><PropertyPath>CollectionSpecialist</PropertyPath></Collection></PropertyValue>
         <PropertyValue Property="Measures"><Collection><PropertyPath>OverdueAmount</PropertyPath><PropertyPath>NotDueAmount</PropertyPath></Collection></PropertyValue>
         <PropertyValue Property="DimensionAttributes"><Collection><Record Type="UI.ChartDimensionAttributeType"><PropertyValue Property="Dimension" PropertyPath="CollectionSpecialist"/><PropertyValue Property="Role" EnumMember="UI.ChartDimensionRoleType/Category"/></Record></Collection></PropertyValue>
@@ -196,6 +199,7 @@
     <Annotation Term="UI.DataPoint" Qualifier="collector">
       <Record Type="UI.DataPointType">
         <PropertyValue Property="Value" Path="OverdueAmount"/>
+        <PropertyValue Property="ValueFormat"><Record Type="UI.NumberFormat"><PropertyValue Property="ScaleFactor" Decimal="1"/><PropertyValue Property="NumberOfFractionalDigits" Int="0"/></Record></PropertyValue>
         <PropertyValue Property="Criticality" EnumMember="UI.CriticalityType/Negative"/>
       </Record>
     </Annotation>
@@ -221,12 +225,13 @@
     <Annotation Term="UI.DataPoint" Qualifier="office">
       <Record Type="UI.DataPointType">
         <PropertyValue Property="Value" Path="OpenAmount"/>
+        <PropertyValue Property="ValueFormat"><Record Type="UI.NumberFormat"><PropertyValue Property="ScaleFactor" Decimal="1"/><PropertyValue Property="NumberOfFractionalDigits" Int="0"/></Record></PropertyValue>
       </Record>
     </Annotation>
     <!-- arcs_paymethod -->
     <Annotation Term="UI.Chart" Qualifier="paymethod">
       <Record Type="UI.ChartDefinitionType">
-        <PropertyValue Property="ChartType" EnumMember="UI.ChartType/Donut"/>
+        <PropertyValue Property="ChartType" EnumMember="UI.ChartType/Bar"/>
         <PropertyValue Property="Dimensions"><Collection><PropertyPath>PaymentMethod</PropertyPath></Collection></PropertyValue>
         <PropertyValue Property="Measures"><Collection><PropertyPath>OpenAmount</PropertyPath></Collection></PropertyValue>
         <PropertyValue Property="DimensionAttributes"><Collection><Record Type="UI.ChartDimensionAttributeType"><PropertyValue Property="Dimension" PropertyPath="PaymentMethod"/><PropertyValue Property="Role" EnumMember="UI.ChartDimensionRoleType/Category"/></Record></Collection></PropertyValue>
@@ -245,12 +250,13 @@
     <Annotation Term="UI.DataPoint" Qualifier="paymethod">
       <Record Type="UI.DataPointType">
         <PropertyValue Property="Value" Path="OpenAmount"/>
+        <PropertyValue Property="ValueFormat"><Record Type="UI.NumberFormat"><PropertyValue Property="ScaleFactor" Decimal="1"/><PropertyValue Property="NumberOfFractionalDigits" Int="0"/></Record></PropertyValue>
       </Record>
     </Annotation>
     <!-- arcs_doctype -->
     <Annotation Term="UI.Chart" Qualifier="doctype">
       <Record Type="UI.ChartDefinitionType">
-        <PropertyValue Property="ChartType" EnumMember="UI.ChartType/Column"/>
+        <PropertyValue Property="ChartType" EnumMember="UI.ChartType/Donut"/>
         <PropertyValue Property="Dimensions"><Collection><PropertyPath>DocumentType</PropertyPath></Collection></PropertyValue>
         <PropertyValue Property="Measures"><Collection><PropertyPath>ItemCount</PropertyPath></Collection></PropertyValue>
         <PropertyValue Property="DimensionAttributes"><Collection><Record Type="UI.ChartDimensionAttributeType"><PropertyValue Property="Dimension" PropertyPath="DocumentType"/><PropertyValue Property="Role" EnumMember="UI.ChartDimensionRoleType/Category"/></Record></Collection></PropertyValue>
@@ -269,6 +275,7 @@
     <Annotation Term="UI.DataPoint" Qualifier="doctype">
       <Record Type="UI.DataPointType">
         <PropertyValue Property="Value" Path="ItemCount"/>
+        <PropertyValue Property="ValueFormat"><Record Type="UI.NumberFormat"><PropertyValue Property="ScaleFactor" Decimal="1"/><PropertyValue Property="NumberOfFractionalDigits" Int="0"/></Record></PropertyValue>
       </Record>
     </Annotation>
     <!-- arcs_trend -->
@@ -293,6 +300,7 @@
     <Annotation Term="UI.DataPoint" Qualifier="trend">
       <Record Type="UI.DataPointType">
         <PropertyValue Property="Value" Path="OpenAmount"/>
+        <PropertyValue Property="ValueFormat"><Record Type="UI.NumberFormat"><PropertyValue Property="ScaleFactor" Decimal="1"/><PropertyValue Property="NumberOfFractionalDigits" Int="0"/></Record></PropertyValue>
       </Record>
     </Annotation>
   </Annotations>
@@ -469,6 +477,15 @@
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/AgingBucket"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/AgingBucketText"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DaysPastDue"><Annotation Term="Analytics.Dimension" Bool="true"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/BillToCustomer"><Annotation Term="Common.Label" String="Bill-To"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DeliveryPlant"><Annotation Term="Common.Label" String="Delivery Plant"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/BillingPlant"><Annotation Term="Common.Label" String="Billing Plant"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DeliverySlipAttach"><Annotation Term="Common.Label" String="Delivery Slip Attach"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/IsOnlineSettlement"><Annotation Term="Common.Label" String="Online Settlement Flag"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/SalesOffice"><Annotation Term="Common.Label" String="Sales Office"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/AgingBucket"><Annotation Term="Common.Label" String="Aging"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DueStatus"><Annotation Term="Common.Label" String="Due Status"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/CollectionSpecialist"><Annotation Term="Common.Label" String="Collection Specialist"/></Annotations>
 
     </Schema>
   </edmx:DataServices>
