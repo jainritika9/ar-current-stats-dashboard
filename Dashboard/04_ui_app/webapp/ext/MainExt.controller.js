@@ -41,10 +41,6 @@ sap.ui.define([
     arcs_doctype:   ["DocumentType"],
     arcs_trend:     ["PostingYearMonth"]
   };
-  var MEASURE_FILTER = {               // clicking a stack of these measures narrows the list
-    OverdueAmount: { path: "DueStatus", value: "1" },
-    NotDueAmount:  { path: "DueStatus", value: "0" }
-  };
 
   // Columns of the classic ALV list (F_PREPARE_FCAT order) - CDS property, label, type
   var COLUMNS = [
@@ -131,7 +127,7 @@ sap.ui.define([
       clearTimeout(this._enhanceTimer);
       this._enhanceTimer = setTimeout(function () {
         that._enhanceCards();
-        if (++that._enhanceTries < 40) { that._scheduleEnhance(); }   // cards render asynchronously
+        that._scheduleEnhance();                                     // cards render (and re-render) asynchronously
       }, 1000);
     },
 
@@ -190,13 +186,21 @@ sap.ui.define([
             }
           });
           var oList = new Button({ icon: "sap-icon://list", tooltip: "Line items", type: "Transparent",
-            press: function () { that._openDialog(sCard, null, null); } });
+            press: function () { that._openDialog(sCard); } });
           oBox.insertItem(new Toolbar({ content: [new ToolbarSpacer(), oSeg, oList] }), 0);
 
           // click on a bar / slice / stack -> list dialog for exactly that selection
           oViz.attachSelectData(function (oEvt) {
             var aData = oEvt.getParameter("data") || [];
-            if (aData.length) { that._openDialog(sCard, aData[0].data, oViz); }
+            if (!aData.length) { return; }
+            var oData = aData[0].data;
+            var oBinding = oViz.getDataset().getBinding("data");
+            var oCtx = oBinding && oBinding.getCurrentContexts()[oData._context_row_number];
+            if (!oCtx) { return; }
+            var aText = Object.keys(oData).filter(function (k) { return /\.d$/.test(k); }).map(function (k) { return oData[k]; });
+            that._openDialog(sCard, oCtx.getObject(), oData.measureNames, aText);
+            // clear the highlight, otherwise the next click on the same bar only de-selects it
+            setTimeout(function () { oViz.vizSelection([], { clearSelection: true }); }, 0);
           });
         });
     },
@@ -242,21 +246,22 @@ sap.ui.define([
     },
 
     // ------------------------------------------------------------------ list dialog
-    _openDialog: function (sCard, oPoint, oViz) {
+    _openDialog: function (sCard, oRow, sMeasure, aText) {
       var that = this;
       var aFilters = this._currentFilters().slice();
-      var aTitle = [];
-      if (oPoint) {
+      var aTitle = (aText || []).slice();
+      if (oRow) {
         POINT_KEYS[sCard].forEach(function (sProp) {
-          var v = oPoint[sProp];
-          if (v === undefined) { return; }
+          var v = oRow[sProp];
+          if (v === undefined || v === null) { return; }
           aFilters.push(new Filter(sProp, FilterOperator.EQ, v));
-          aTitle.push(v);
+          if (!aText || !aText.length) { aTitle.push(v); }
         });
-        var sMea = oPoint.measureNames || oPoint["Measure Names"];
-        if (sMea && MEASURE_FILTER[sMea]) {
-          aFilters.push(new Filter(MEASURE_FILTER[sMea].path, FilterOperator.EQ, MEASURE_FILTER[sMea].value));
-          aTitle.push(sMea);
+        // stacked / combined charts: the overdue or not-due part narrows the list further
+        var sDue = /^Overdue/.test(sMeasure || "") ? "1" : (/^Not Due/.test(sMeasure || "") ? "0" : null);
+        if (sDue !== null) {
+          aFilters.push(new Filter("DueStatus", FilterOperator.EQ, sDue));
+          aTitle.push(sDue === "1" ? "Overdue" : "Not due");
         }
       }
       var oModel = this.getView().getModel("mainModel");
@@ -273,7 +278,11 @@ sap.ui.define([
       });
       oTable.setModel(oJson);
       oTable.bindItems("/rows", new ColumnListItem({
-        cells: DIALOG_COLUMNS.map(function (p) { return new Text({ text: "{" + p + "}" }); })
+        cells: DIALOG_COLUMNS.map(function (p) {
+          if (p !== "OpenAmount") { return new Text({ text: "{" + p + "}" }); }
+          return new Text({ wrapping: false, text: { path: p, targetType: "any", formatter: function (v) {
+            return v === null || v === undefined ? "" : Number(v).toLocaleString("en-US", { maximumFractionDigits: 2 }); } } });
+        })
       }));
 
       var oDlg = new Dialog({

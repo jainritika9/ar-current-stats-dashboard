@@ -5,3 +5,31 @@
   font-size: 1.375rem !important;
   line-height: 1.75rem !important;
 }
+/* keep the currency right next to the figure, on the same baseline */
+.arcsHeaderValue .sapMNCValue {
+  display: flex !important;
+  align-items: baseline;
+  width: auto !important;
+}
+.arcsHeaderValue .sapMNCIndScale {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: baseline;
+  height: auto !important;
+  width: auto !important;
+  margin: 0 0 0 0.25rem !important;
+}
+.arcsHeaderValue .sapMNCIndScale > :not(.sapMNCScale) {
+  display: none !important;
+}
+.arcsHeaderValue .sapMNCScale {
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.75rem !important;
+}
+/* show that bars, slices and points can be clicked */
+.sapOvpCardContentContainer .v-datapoint,
+.ovpCardContentContainer .v-datapoint,
+.v-datapoint {
+  cursor: pointer;
+}
