@@ -191,11 +191,7 @@ sap.ui.define([
           var oBox = oChart && oChart.getParent();               // VBox "vbLayout" of the card
           if (!oBox || !oBox.insertItem) { return; }
           oViz.data("arcsDone", true);
-          oViz.setVizProperties({                                 // full amounts instead of 7M / 67K
-            plotArea: { dataLabel: { visible: true, formatString: "#,##0", hideWhenOverlap: sCard === "arcs_trend" } },   // a value on every bar, however small; month labels would overlap
-            valueAxis: { label: { formatString: "#,##0" } },
-            valueAxis2: { label: { formatString: "#,##0" } }
-          });
+          that._keepFullAmounts(oViz, sCard);
 
           var oTable = null;
           var oSeg = new SegmentedButton({
@@ -232,6 +228,26 @@ sap.ui.define([
             setTimeout(function () { oViz.vizSelection([], { clearSelection: true }); }, 0);
           });
         });
+    },
+
+    // Full amounts instead of 7M / 67K. OVP sets its short format again whenever it redraws (new data, resize, ...),
+    // so every later change of the chart properties gets ours on top.
+    _keepFullAmounts: function (oViz, sCard) {
+      var fnSet = oViz.setVizProperties;
+      var sFormat = "#,##0";
+      var fnLabel = function (oPart) {
+        return Object.assign({}, oPart, { label: Object.assign({}, oPart && oPart.label, { formatString: sFormat }) });
+      };
+      oViz.setVizProperties = function (oProps) {
+        var oNew = Object.assign({}, oProps);
+        oNew.plotArea = Object.assign({}, oNew.plotArea);
+        oNew.plotArea.dataLabel = Object.assign({}, oNew.plotArea.dataLabel,
+          { visible: true, formatString: sFormat, hideWhenOverlap: sCard === "arcs_trend" });   // month labels would overlap
+        oNew.valueAxis = fnLabel(oNew.valueAxis);
+        oNew.valueAxis2 = fnLabel(oNew.valueAxis2);
+        return fnSet.call(this, oNew);
+      };
+      oViz.setVizProperties({});
     },
 
     _cardIdOf: function (oControl) {
