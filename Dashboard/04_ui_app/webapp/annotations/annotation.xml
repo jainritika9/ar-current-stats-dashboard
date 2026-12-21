@@ -19,6 +19,7 @@
         <PropertyValue Property="Rollup" EnumMember="Aggregation.RollupType/None"/>
         <PropertyValue Property="GroupableProperties"><Collection>
           <PropertyPath>CompanyCode</PropertyPath>
+          <PropertyPath>CompanyCodeName</PropertyPath>
           <PropertyPath>FiscalYear</PropertyPath>
           <PropertyPath>AccountingDocument</PropertyPath>
           <PropertyPath>AccountingDocumentItem</PropertyPath>
@@ -49,6 +50,7 @@
           <PropertyPath>RepEmployee</PropertyPath>
           <PropertyPath>RepEmployeeName</PropertyPath>
           <PropertyPath>DocumentType</PropertyPath>
+          <PropertyPath>DocumentTypeName</PropertyPath>
           <PropertyPath>PaymentMethod</PropertyPath>
           <PropertyPath>GLAccount</PropertyPath>
           <PropertyPath>ReferenceDocument</PropertyPath>
@@ -582,6 +584,68 @@
       </Record>
     </Annotation>
     <Annotation Term="Common.ValueListWithFixedValues" Bool="true"/>
+  </Annotations>
+
+  <!-- show "code (description)" in the filter bar and in the search helps -->
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/CompanyCode">
+    <Annotation Term="Common.Text" Path="CompanyCodeName">
+      <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextLast"/>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/Payer">
+    <Annotation Term="Common.Text" Path="PayerName">
+      <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextLast"/>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/BillToCustomer">
+    <Annotation Term="Common.Text" Path="BillToName">
+      <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextLast"/>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DeliveryPlant">
+    <Annotation Term="Common.Text" Path="DeliveryPlantName">
+      <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextLast"/>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/BillingPlant">
+    <Annotation Term="Common.Text" Path="BillingPlantName">
+      <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextLast"/>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DocumentType">
+    <Annotation Term="Common.Text" Path="DocumentTypeName">
+      <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextLast"/>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DeliverySlipCategory">
+    <Annotation Term="Common.Text" Path="DeliverySlipAttach">
+      <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextLast"/>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.CompanyCodeVHType/CompanyCode">
+    <Annotation Term="Common.Text" Path="CompanyCodeName">
+      <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextLast"/>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.CustomerVHType/Customer">
+    <Annotation Term="Common.Text" Path="CustomerName">
+      <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextLast"/>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.PlantVHType/Plant">
+    <Annotation Term="Common.Text" Path="PlantName">
+      <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextLast"/>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.DocumentTypeVHType/AccountingDocumentType">
+    <Annotation Term="Common.Text" Path="AccountingDocumentTypeName">
+      <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextLast"/>
+    </Annotation>
+  </Annotations>
+  <Annotations Target="SAP__self.DeliverySlipVHType/DeliverySlipCategory">
+    <Annotation Term="Common.Text" Path="DeliverySlipName">
+      <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextLast"/>
+    </Annotation>
   </Annotations>
 </Schema>
   </edmx:DataServices>

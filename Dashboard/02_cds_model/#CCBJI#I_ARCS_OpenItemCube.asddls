@@ -8,14 +8,24 @@ define view entity /CCBJI/I_ARCS_OpenItemCube
   as select from /CCBJI/I_ARCS_OpenItem as Item
     left outer join I_CalendarDate as Cal
       on Cal.CalendarDate = Item.PostingDate
+    // descriptions shown next to the code in the filter bar
+    left outer join I_CompanyCode as CoCode
+      on CoCode.CompanyCode = Item.CompanyCode
+    left outer join I_AccountingDocumentTypeText as DocTypeText
+      on  DocTypeText.AccountingDocumentType = Item.DocumentType
+      and DocTypeText.Language               = $session.system_language
 {
   // mandatory filters (report: S_BUKRS, S_BUDAT are OBLIGATORY)
   @Consumption.filter: { mandatory: true, selectionType: #RANGE }
   @Consumption.valueHelpDefinition: [ { entity: { name: 'I_CompanyCodeStdVH', element: 'CompanyCode' } } ]
+      @ObjectModel.text.element: [ 'CompanyCodeName' ]
   key Item.CompanyCode,
   key Item.FiscalYear,
   key Item.AccountingDocument,
   key Item.AccountingDocumentItem,
+
+      @Semantics.text: true
+      CoCode.CompanyCodeName,
 
       // ---- posting date: mandatory interval filter (S_BUDAT OBLIGATORY) ----
       @Consumption.filter: { mandatory: true, selectionType: #INTERVAL }
@@ -76,13 +86,18 @@ define view entity /CCBJI/I_ARCS_OpenItemCube
       @Semantics.text: true
       Item.RepEmployeeName,
 
+      @ObjectModel.text.element: [ 'DocumentTypeName' ]
       Item.DocumentType,
+      @Semantics.text: true
+      DocTypeText.AccountingDocumentTypeName           as DocumentTypeName,
       Item.PaymentMethod,
       Item.GLAccount,
       Item.ReferenceDocument,
       Item.InvoiceSendingMethod,
       Item.InvoiceFormat,
+      @ObjectModel.text.element: [ 'DeliverySlipAttach' ]
       Item.DeliverySlipCategory,
+      @Semantics.text: true
       Item.DeliverySlipAttach,
       Item.TransactionCurrency,
       Item.IsOnlineSettlement,
