@@ -1,32 +1,14 @@
-/* card header figure: smaller than the OVP default (the digits sit in an inner "large font" element) */
-.arcsHeaderValue .sapMNCValue,
-.arcsHeaderValue .sapMNCValueScr,
-.arcsHeaderValue .sapMNCLargeFontSize {
-  font-size: 1.375rem !important;
-  line-height: 1.75rem !important;
-}
-/* keep the currency right next to the figure, on the same baseline */
-.arcsHeaderValue .sapMNCValue {
-  display: flex !important;
-  align-items: baseline;
-  width: auto !important;
-}
-.arcsHeaderValue .sapMNCIndScale {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: baseline;
-  height: auto !important;
-  width: auto !important;
-  margin: 0 0 0 0.25rem !important;
-}
-.arcsHeaderValue .sapMNCIndScale > :not(.sapMNCScale) {
-  display: none !important;
-}
-.arcsHeaderValue .sapMNCScale {
-  margin: 0 !important;
-  padding: 0 !important;
-  line-height: 1.75rem !important;
-}
+/* figures above the cards */
+.arcsTiles { padding: 0.75rem 3rem 0.25rem; gap: 1rem; }
+.arcsTile { flex: 1 1 14rem; background: var(--sapTile_Background, #fff); border-radius: 0.75rem; padding: 0.75rem 1.25rem;
+  box-shadow: 0 0 0.25rem rgba(34, 53, 72, 0.2); }
+.arcsTileTitle { font-size: 1rem; }
+.arcsTileFoot { color: var(--sapContent_LabelColor, #556b82); font-size: 0.875rem; }
+.arcsTileFigure .sapMLnkText, .arcsTileFigure.sapMLnk { font-size: 2.25rem; font-weight: bold; line-height: 2.75rem; }
+.arcsTileSide { margin-left: 0.5rem; }
+.arcsTileNeutral .sapMLnk { color: var(--sapNeutralTextColor, #5b738b); }
+.arcsTileBad .sapMLnk { color: var(--sapNegativeTextColor, #aa0808); }
+.arcsTileGood .sapMLnk { color: var(--sapPositiveTextColor, #256f3a); }
 /* show that bars, slices and points can be clicked */
 .sapOvpCardContentContainer .v-datapoint,
 .ovpCardContentContainer .v-datapoint,

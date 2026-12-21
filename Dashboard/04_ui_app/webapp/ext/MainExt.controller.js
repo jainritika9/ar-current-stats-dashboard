@@ -4,6 +4,7 @@
  * What it adds on top of the standard Overview Page (same pattern as the
  * Delivery Schedule Check dashboard):
  *   _applyDefaults      default Posting Date range + default scope in the filter bar
+ *   _refreshTiles       figures above the cards (open / overdue / not due, plants, customers)
  *   _enhanceCards       chart / table switch and a "list" button on every chart card
  *   _cardTable          table view of a card, built from the chart's own data
  *   _openDialog         line-level list behind a bar / slice / card (uses current filters)
@@ -22,10 +23,10 @@ sap.ui.define([
   "sap/m/Dialog", "sap/m/Button", "sap/m/Table", "sap/m/Column", "sap/m/ColumnListItem",
   "sap/m/Text", "sap/m/Title", "sap/m/Toolbar", "sap/m/ToolbarSpacer", "sap/m/SegmentedButton",
   "sap/m/SegmentedButtonItem", "sap/m/MessageToast", "sap/m/ObjectNumber",
-  "sap/ui/export/Spreadsheet", "sap/ui/export/library", "sap/m/ScrollContainer"
+  "sap/ui/export/Spreadsheet", "sap/ui/export/library", "sap/m/ScrollContainer", "sap/m/HBox", "sap/m/VBox", "sap/m/Link"
 ], function (Core, Controller, Element, Filter, FilterOperator, JSONModel, Dialog, Button, Table, Column,
              ColumnListItem, Text, Title, Toolbar, ToolbarSpacer, SegmentedButton, SegmentedButtonItem,
-             MessageToast, ObjectNumber, Spreadsheet, exportLibrary, ScrollContainer) {
+             MessageToast, ObjectNumber, Spreadsheet, exportLibrary, ScrollContainer, HBox, VBox, Link) {
   "use strict";
 
   var ENTITY_SET = "ArCurrentStatsAnalytics";
@@ -40,7 +41,8 @@ sap.ui.define([
     arcs_office:    ["SalesOffice"],
     arcs_paymethod: ["PaymentMethod"],
     arcs_doctype:   ["DocumentType"],
-    arcs_trend:     ["PostingYearMonth"]
+    arcs_trend:     ["PostingYearMonth"],
+    arcs_customer:  ["Payer"]
   };
 
   // Columns of the classic ALV list (F_PREPARE_FCAT order) - CDS property, label, type
@@ -81,6 +83,7 @@ sap.ui.define([
       this._enhanceTries = 0;
       // subscribed before the cards are created, so it runs first and they all see the added filter
       Core.getEventBus().subscribe("OVPGlobalfilter", "OVPGlobalFilterSeacrhfired", this._addStandardScope, this);   // (sic) OVP event name
+      Core.getEventBus().subscribe("OVPGlobalfilter", "OVPGlobalFilterSeacrhfired", this._onSearch, this);           // after the scope was added
       this.getView().addEventDelegate({
         onAfterRendering: function () {
           that._applyDefaults();
@@ -141,6 +144,65 @@ sap.ui.define([
 
     onExit: function () {
       Core.getEventBus().unsubscribe("OVPGlobalfilter", "OVPGlobalFilterSeacrhfired", this._addStandardScope, this);
+      Core.getEventBus().unsubscribe("OVPGlobalfilter", "OVPGlobalFilterSeacrhfired", this._onSearch, this);
+    },
+
+    // ------------------------------------------------------------------ tiles above the cards
+    _onSearch: function (sChannel, sEvent, aFilters) { this._refreshTiles(Array.isArray(aFilters) ? aFilters.slice() : []); },
+
+    _refreshTiles: function (aFilters) {
+      var that = this;
+      var oPage = this.getView().byId("ovpCardPage");
+      var oModel = this.getView().getModel("mainModel");
+      if (!oPage || !oModel) { return; }
+      var oList = oModel.bindList("/" + ENTITY_SET, null, [], aFilters, {
+        $$aggregation: {
+          aggregate: { OpenAmount: {}, ItemCount: {} },
+          group: { DeliveryPlant: {}, Payer: {}, DueStatus: {} }
+        }
+      });
+      oList.requestContexts(0, MAX_ROWS).then(function (aCtx) {
+        var rows = aCtx.map(function (c) { return c.getObject(); });
+        var sum = function (list, p) { return list.reduce(function (n, r) { return n + (Number(r[p]) || 0); }, 0); };
+        var distinct = function (p) { return rows.map(function (r) { return r[p]; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).length; };
+        var num = function (v) { return Math.round(v).toLocaleString("en-US"); };
+        var iItems = sum(rows, "ItemCount");
+        var tile = function (sTitle, sFigure, sSide, sFoot, sState, fnPress) {
+          var oFigure = new Link({ text: sFigure, enabled: !!fnPress, press: fnPress || function () {} }).addStyleClass("arcsTileFigure");
+          var oRow = new HBox({ alignItems: "Baseline", items: [oFigure] });
+          if (sSide) { oRow.addItem(new Link({ text: sSide, press: fnPress }).addStyleClass("arcsTileSide")); }
+          return new VBox({ items: [new Text({ text: sTitle }).addStyleClass("arcsTileTitle"), oRow,
+            new Text({ text: sFoot }).addStyleClass("arcsTileFoot")] }).addStyleClass("arcsTile arcsTile" + sState);
+        };
+        var due = function (sStatus, sTitle, sFoot, sState) {
+          var list = rows.filter(function (r) { return r.DueStatus === sStatus; });
+          var n = sum(list, "ItemCount");
+          var share = (iItems ? Math.round(n / iItems * 1000) / 10 : 0) + " % · " + num(sum(list, "OpenAmount")) + " " + CURRENCY;
+          return tile(sTitle, num(n), share, sFoot, sState, function () { that._openDialog("arcs_total", { DueStatus: sStatus }, null, [sTitle]); });
+        };
+        if (that._tiles) { that._tiles.destroy(); }
+        that._tiles = new HBox({ wrap: "Wrap", items: [
+          tile("Open Items", num(iItems), num(sum(rows, "OpenAmount")) + " " + CURRENCY, "open items in the selection", "Neutral",
+            function () { that._openDialog("arcs_total"); }),
+          due("1", "Overdue", "net due date before today", "Bad"),
+          due("0", "Not Yet Due", "net due date today or later", "Good"),
+          tile("Delivery Plants", num(distinct("DeliveryPlant")), "", "plants with open items", "Neutral"),
+          tile("Customers", num(distinct("Payer")), "", "payers with open items", "Neutral")
+        ] }).addStyleClass("arcsTiles");
+        oPage.insertItem(that._tiles, 0);
+      }).catch(function (e) { MessageToast.show("Could not read the summary figures: " + (e && e.message)); });
+    },
+
+    // total of what the card shows, next to its buttons (nothing on the comparison cards)
+    _cardTotal: function (oViz, sCard) {
+      if (sCard === "arcs_plant" || sCard === "arcs_collector") { return ""; }
+      var oDs = oViz.getDataset(), oBinding = oDs && oDs.getBinding("data");
+      var oMeasure = oDs && oDs.getMeasures()[0], oInfo = oMeasure && oMeasure.getBindingInfo("value");
+      if (!oBinding || !oInfo) { return ""; }
+      var sPath = oInfo.parts[0].path;
+      var n = oBinding.getCurrentContexts().reduce(function (t, c) { return t + (Number(c.getObject()[sPath]) || 0); }, 0);
+      var bCount = /Count/.test(sPath);
+      return (bCount ? "Items: " : "Total: ") + Math.round(n).toLocaleString("en-US") + (bCount ? "" : " " + CURRENCY);
     },
 
     _currentFilters: function () {
@@ -160,31 +222,15 @@ sap.ui.define([
       }, 1000);
     },
 
-    // The OVP card header always abbreviates ("67 K"); re-bind it with a full-number formatter.
-    _showFullHeaderAmounts: function () {
-      Element.registry.filter(function (e) { return e.isA("sap.m.NumericContent") && /kpiNumberValue/.test(e.getId()); })
-        .forEach(function (oNum) {
-          var oInfo = oNum.getBindingInfo("value");
-          if (oNum.data("arcsFull") || !oInfo || !oInfo.parts || !oInfo.parts[0].path) { return; }
-          oNum.data("arcsFull", true);
-          oNum.setTruncateValueTo(30);
-          oNum.addStyleClass("arcsHeaderValue");
-          var sPrefix = /Count/.test(oInfo.parts[0].path) ? "" : CURRENCY + " ";   // item counts are not money
-          oNum.bindProperty("value", {
-            path: oInfo.parts[0].path, model: oInfo.parts[0].model, targetType: "any",
-            formatter: function (v) {
-              return v === null || v === undefined || v === "" ? "" : sPrefix + Number(v).toLocaleString("en-US", { maximumFractionDigits: 0 });
-            }
-          });
-        });
-    },
-
     _enhanceCards: function () {
       var that = this;
-      this._showFullHeaderAmounts();
       Element.registry.filter(function (e) { return e.isA("sap.viz.ui5.controls.VizFrame"); })
         .forEach(function (oViz) {
-          if (oViz.data("arcsDone")) { return; }
+          if (oViz.data("arcsDone")) {
+            var oText = oViz.data("arcsTotal");
+            if (oText) { oText.setText(that._cardTotal(oViz, that._cardIdOf(oViz))); }
+            return;
+          }
           var sCard = that._cardIdOf(oViz);
           if (!sCard || !POINT_KEYS[sCard]) { return; }
           var oChart = oViz.getParent();                         // OVPVizDataHandler wraps the chart
@@ -212,7 +258,9 @@ sap.ui.define([
           });
           var oList = new Button({ icon: "sap-icon://list", tooltip: "Line items", type: "Transparent",
             press: function () { that._openDialog(sCard); } });
-          oBox.insertItem(new Toolbar({ content: [new ToolbarSpacer(), oSeg, oList] }), 0);
+          var oTotal = new Text({ text: that._cardTotal(oViz, sCard), wrapping: false });
+          oViz.data("arcsTotal", oTotal);
+          oBox.insertItem(new Toolbar({ content: [oTotal, new ToolbarSpacer(), oSeg, oList] }), 0);
 
           // click on a bar / slice / stack -> list dialog for exactly that selection
           oViz.attachSelectData(function (oEvt) {

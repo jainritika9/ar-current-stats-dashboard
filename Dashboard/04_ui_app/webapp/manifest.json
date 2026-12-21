@@ -121,39 +121,37 @@
       "showDataLabel": true
     },
     "cards": {
-      "arcs_total": {
+      "card01_arcs_doctype": {
         "model": "mainModel",
         "template": "sap.ovp.cards.v4.charts.analytical",
         "settings": {
-          "title": "{{cTotal}}",
-          "subTitle": "{{cTotalSub}}",
+          "title": "{{cDocType}}",
+          "subTitle": "{{cDocTypeSub}}",
           "entitySet": "ArCurrentStatsAnalytics",
-          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#total",
-          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#total",
-          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.DataPoint#total",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#doctype",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#doctype",
           "defaultSpan": {
             "cols": 1,
             "rows": 40
           }
         }
       },
-      "arcs_aging": {
+      "card02_arcs_trend": {
         "model": "mainModel",
         "template": "sap.ovp.cards.v4.charts.analytical",
         "settings": {
-          "title": "{{cAging}}",
-          "subTitle": "{{cAgingSub}}",
+          "title": "{{cTrend}}",
+          "subTitle": "{{cTrendSub}}",
           "entitySet": "ArCurrentStatsAnalytics",
-          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#aging",
-          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#aging",
-          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.DataPoint#aging",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#trend",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#trend",
           "defaultSpan": {
-            "cols": 1,
+            "cols": 2,
             "rows": 40
           }
         }
       },
-      "arcs_plant": {
+      "card03_arcs_plant": {
         "model": "mainModel",
         "template": "sap.ovp.cards.v4.charts.analytical",
         "settings": {
@@ -168,22 +166,37 @@
           }
         }
       },
-      "arcs_collector": {
+      "card04_arcs_customer": {
         "model": "mainModel",
         "template": "sap.ovp.cards.v4.charts.analytical",
         "settings": {
-          "title": "{{cCollector}}",
-          "subTitle": "{{cCollectorSub}}",
+          "title": "{{cCustomer}}",
+          "subTitle": "{{cCustomerSub}}",
           "entitySet": "ArCurrentStatsAnalytics",
-          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#collector",
-          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#collector",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#customer",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#customer",
+          "defaultSpan": {
+            "cols": 2,
+            "rows": 40
+          }
+        }
+      },
+      "card05_arcs_aging": {
+        "model": "mainModel",
+        "template": "sap.ovp.cards.v4.charts.analytical",
+        "settings": {
+          "title": "{{cAging}}",
+          "subTitle": "{{cAgingSub}}",
+          "entitySet": "ArCurrentStatsAnalytics",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#aging",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#aging",
           "defaultSpan": {
             "cols": 1,
             "rows": 40
           }
         }
       },
-      "arcs_office": {
+      "card06_arcs_office": {
         "model": "mainModel",
         "template": "sap.ovp.cards.v4.charts.analytical",
         "settings": {
@@ -192,14 +205,13 @@
           "entitySet": "ArCurrentStatsAnalytics",
           "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#office",
           "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#office",
-          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.DataPoint#office",
           "defaultSpan": {
             "cols": 1,
             "rows": 40
           }
         }
       },
-      "arcs_paymethod": {
+      "card07_arcs_paymethod": {
         "model": "mainModel",
         "template": "sap.ovp.cards.v4.charts.analytical",
         "settings": {
@@ -208,39 +220,21 @@
           "entitySet": "ArCurrentStatsAnalytics",
           "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#paymethod",
           "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#paymethod",
-          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.DataPoint#paymethod",
           "defaultSpan": {
             "cols": 1,
             "rows": 40
           }
         }
       },
-      "arcs_doctype": {
+      "card08_arcs_collector": {
         "model": "mainModel",
         "template": "sap.ovp.cards.v4.charts.analytical",
         "settings": {
-          "title": "{{cDocType}}",
-          "subTitle": "{{cDocTypeSub}}",
+          "title": "{{cCollector}}",
+          "subTitle": "{{cCollectorSub}}",
           "entitySet": "ArCurrentStatsAnalytics",
-          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#doctype",
-          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#doctype",
-          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.DataPoint#doctype",
-          "defaultSpan": {
-            "cols": 1,
-            "rows": 40
-          }
-        }
-      },
-      "arcs_trend": {
-        "model": "mainModel",
-        "template": "sap.ovp.cards.v4.charts.analytical",
-        "settings": {
-          "title": "{{cTrend}}",
-          "subTitle": "{{cTrendSub}}",
-          "entitySet": "ArCurrentStatsAnalytics",
-          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#trend",
-          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#trend",
-          "dataPointAnnotationPath": "com.sap.vocabularies.UI.v1.DataPoint#trend",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#collector",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#collector",
           "defaultSpan": {
             "cols": 1,
             "rows": 40
