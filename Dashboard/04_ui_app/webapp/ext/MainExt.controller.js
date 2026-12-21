@@ -71,6 +71,7 @@ sap.ui.define([
   // Default filter values applied when the dashboard opens (edit here).
   var DEFAULT_COMPANY_CODE = "7827";
   var DEFAULT_DATE_FROM    = "2022-12-31";   // same as the classic report selection; "to" = today
+  var CURRENCY             = "JPY";      // company code currency shown with amounts
   var DEFAULT_SCOPE        = "X";        // IsStandardScope = X (classic report with online-settlement flag blank)
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -142,10 +143,12 @@ sap.ui.define([
           if (oNum.data("arcsFull") || !oInfo || !oInfo.parts || !oInfo.parts[0].path) { return; }
           oNum.data("arcsFull", true);
           oNum.setTruncateValueTo(30);
+          oNum.addStyleClass("arcsHeaderValue");
+          var sPrefix = /Count/.test(oInfo.parts[0].path) ? "" : CURRENCY + " ";   // item counts are not money
           oNum.bindProperty("value", {
             path: oInfo.parts[0].path, model: oInfo.parts[0].model, targetType: "any",
             formatter: function (v) {
-              return v === null || v === undefined || v === "" ? "" : Number(v).toLocaleString("en-US", { maximumFractionDigits: 0 });
+              return v === null || v === undefined || v === "" ? "" : sPrefix + Number(v).toLocaleString("en-US", { maximumFractionDigits: 0 });
             }
           });
         });
@@ -298,7 +301,17 @@ sap.ui.define([
                  type: c[2] === "date" ? EdmType.Date : (c[2] === "number" ? EdmType.Number : EdmType.String),
                  scale: c[0] === "OpenAmount" ? 2 : 0 };
       });
-      new Spreadsheet({ workbook: { columns: aCols }, dataSource: aRows, fileName: "AR_Current_Status.xlsx" })
+      // the export expects Date objects for date columns; the service returns "yyyy-mm-dd" strings
+      var aData = aRows.map(function (r) {
+        var o = Object.assign({}, r);
+        COLUMNS.forEach(function (c) {
+          if (c[2] !== "date" || !o[c[0]]) { return; }
+          var p = String(o[c[0]]).split("-");
+          o[c[0]] = new Date(p[0], p[1] - 1, p[2]);
+        });
+        return o;
+      });
+      new Spreadsheet({ workbook: { columns: aCols }, dataSource: aData, fileName: "AR_Current_Status.xlsx" })
         .build().finally(function () { });
     }
   };

@@ -486,6 +486,9 @@
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/AgingBucket"><Annotation Term="Common.Label" String="Aging"/></Annotations>
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/DueStatus"><Annotation Term="Common.Label" String="Due Status"/></Annotations>
   <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/CollectionSpecialist"><Annotation Term="Common.Label" String="Collection Specialist"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/OpenAmount"><Annotation Term="Common.Label" String="Open Amount (JPY)"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/OverdueAmount"><Annotation Term="Common.Label" String="Overdue Amount (JPY)"/></Annotations>
+  <Annotations Target="SAP__self.ArCurrentStatsAnalyticsType/NotDueAmount"><Annotation Term="Common.Label" String="Not Due Amount (JPY)"/></Annotations>
 
     </Schema>
   </edmx:DataServices>

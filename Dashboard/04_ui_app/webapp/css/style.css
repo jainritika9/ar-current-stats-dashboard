@@ -1,0 +1,7 @@
+/* card header figure: smaller than the OVP default (the digits sit in an inner "large font" element) */
+.arcsHeaderValue .sapMNCValue,
+.arcsHeaderValue .sapMNCValueScr,
+.arcsHeaderValue .sapMNCLargeFontSize {
+  font-size: 1.375rem !important;
+  line-height: 1.75rem !important;
+}
