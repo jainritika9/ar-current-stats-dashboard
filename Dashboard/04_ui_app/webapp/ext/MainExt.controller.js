@@ -156,8 +156,10 @@ sap.ui.define([
       var oModel = this.getView().getModel("mainModel");
       if (!oPage || !oModel) { return; }
       var oList = oModel.bindList("/" + ENTITY_SET, null, [], aFilters, {
+        $$groupId: "$direct",            // own request: if it fails, the cards still load
         $$aggregation: {
-          aggregate: { OpenAmount: {}, ItemCount: {} },
+          // "with sum" as the cards use; the service rejects the short form aggregate(OpenAmount)
+          aggregate: { OpenAmountSum: { name: "OpenAmount", with: "sum" }, ItemCountSum: { name: "ItemCount", with: "sum" } },
           group: { DeliveryPlant: {}, Payer: {}, DueStatus: {} }
         }
       });
@@ -166,7 +168,7 @@ sap.ui.define([
         var sum = function (list, p) { return list.reduce(function (n, r) { return n + (Number(r[p]) || 0); }, 0); };
         var distinct = function (p) { return rows.map(function (r) { return r[p]; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).length; };
         var num = function (v) { return Math.round(v).toLocaleString("en-US"); };
-        var iItems = sum(rows, "ItemCount");
+        var iItems = sum(rows, "ItemCountSum");
         var tile = function (sTitle, sFigure, sSide, sFoot, sState, fnPress) {
           var oFigure = new Link({ text: sFigure, enabled: !!fnPress, press: fnPress || function () {} }).addStyleClass("arcsTileFigure");
           var oRow = new HBox({ alignItems: "Baseline", items: [oFigure] });
@@ -176,13 +178,13 @@ sap.ui.define([
         };
         var due = function (sStatus, sTitle, sFoot, sState) {
           var list = rows.filter(function (r) { return r.DueStatus === sStatus; });
-          var n = sum(list, "ItemCount");
-          var share = (iItems ? Math.round(n / iItems * 1000) / 10 : 0) + " % · " + num(sum(list, "OpenAmount")) + " " + CURRENCY;
+          var n = sum(list, "ItemCountSum");
+          var share = (iItems ? Math.round(n / iItems * 1000) / 10 : 0) + " % · " + num(sum(list, "OpenAmountSum")) + " " + CURRENCY;
           return tile(sTitle, num(n), share, sFoot, sState, function () { that._openDialog("arcs_total", { DueStatus: sStatus }, null, [sTitle]); });
         };
         if (that._tiles) { that._tiles.destroy(); }
         that._tiles = new HBox({ wrap: "Wrap", items: [
-          tile("Open Items", num(iItems), num(sum(rows, "OpenAmount")) + " " + CURRENCY, "open items in the selection", "Neutral",
+          tile("Open Items", num(iItems), num(sum(rows, "OpenAmountSum")) + " " + CURRENCY, "open items in the selection", "Neutral",
             function () { that._openDialog("arcs_total"); }),
           due("1", "Overdue", "net due date before today", "Bad"),
           due("0", "Not Yet Due", "net due date today or later", "Good"),
