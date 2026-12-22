@@ -73,8 +73,6 @@ sap.ui.define([
   var CURRENCY             = "JPY";      // company code currency shown with amounts
   var DEFAULT_SCOPE        = "X";        // IsStandardScope = X (classic report with online-settlement flag blank)
 
-  function num(v) { return Math.round(Number(v) || 0).toLocaleString("en-US"); }
-
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 
@@ -171,7 +169,6 @@ sap.ui.define([
         var distinct = function (p) { return rows.map(function (r) { return r[p]; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).length; };
         var num = function (v) { return Math.round(v).toLocaleString("en-US"); };
         var iItems = sum(rows, "ItemCountSum");
-        that._itemCount = iItems;                                // shown in every card header (same filters as the cards)
         var tile = function (sTitle, sFigure, sSide, sFoot, sState, fnPress) {
           var oFigure = new Link({ text: sFigure, enabled: !!fnPress, press: fnPress || function () {} }).addStyleClass("arcsTileFigure");
           var oRow = new HBox({ alignItems: "Baseline", items: [oFigure] });
@@ -238,16 +235,14 @@ sap.ui.define([
 
     // total of what the card shows, next to its buttons (nothing on the comparison cards)
     _cardTotal: function (oViz, sCard) {
-      var sCount = this._itemCount === undefined ? "" : num(this._itemCount) + (this._itemCount === 1 ? " item" : " items");
-      if (sCard === "arcs_plant" || sCard === "arcs_collector") { return sCount; }   // comparison cards: no amount, only the count
+      if (sCard === "arcs_plant" || sCard === "arcs_collector") { return ""; }
       var oDs = oViz.getDataset(), oBinding = oDs && oDs.getBinding("data");
       var oMeasure = oDs && oDs.getMeasures()[0], oInfo = oMeasure && oMeasure.getBindingInfo("value");
       if (!oBinding || !oInfo) { return ""; }
       var sPath = oInfo.parts[0].path;
       var n = oBinding.getCurrentContexts().reduce(function (t, c) { return t + (Number(c.getObject()[sPath]) || 0); }, 0);
       var bCount = /Count/.test(sPath);
-      if (bCount) { return "Items: " + num(n); }                                   // the card already counts items
-      return num(n) + (sCount ? " · " + sCount : "");                              // currency is in the chart title; keeps it on one line
+      return (bCount ? "Items: " : "Total: ") + Math.round(n).toLocaleString("en-US") + (bCount ? "" : " " + CURRENCY);
     },
 
     _currentFilters: function () {
@@ -303,7 +298,7 @@ sap.ui.define([
           });
           var oList = new Button({ icon: "sap-icon://list", tooltip: "Line items", type: "Transparent",
             press: function () { that._openDialog(sCard); } });
-          var oTotal = new Text({ text: that._cardTotal(oViz, sCard), wrapping: false, tooltip: "Open amount (" + CURRENCY + ") · open items" });
+          var oTotal = new Text({ text: that._cardTotal(oViz, sCard), wrapping: false });
           oViz.data("arcsTotal", oTotal);
           oBox.insertItem(new Toolbar({ content: [oTotal, new ToolbarSpacer(), oSeg, oList] }), 0);
 
