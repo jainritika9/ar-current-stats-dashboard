@@ -23,10 +23,12 @@ sap.ui.define([
   "sap/m/Dialog", "sap/m/Button", "sap/m/Table", "sap/m/Column", "sap/m/ColumnListItem",
   "sap/m/Text", "sap/m/Title", "sap/m/Toolbar", "sap/m/ToolbarSpacer", "sap/m/SegmentedButton",
   "sap/m/SegmentedButtonItem", "sap/m/MessageToast", "sap/m/ObjectNumber",
-  "sap/ui/export/Spreadsheet", "sap/ui/export/library", "sap/m/ScrollContainer", "sap/m/HBox", "sap/m/VBox", "sap/m/Link"
+  "sap/ui/export/Spreadsheet", "sap/ui/export/library", "sap/m/ScrollContainer", "sap/m/HBox", "sap/m/VBox", "sap/m/Link",
+  "sap/ui/core/HTML", "sap/m/ObjectStatus", "sap/base/security/encodeXML"
 ], function (Core, Controller, Element, Filter, FilterOperator, JSONModel, Dialog, Button, Table, Column,
              ColumnListItem, Text, Title, Toolbar, ToolbarSpacer, SegmentedButton, SegmentedButtonItem,
-             MessageToast, ObjectNumber, Spreadsheet, exportLibrary, ScrollContainer, HBox, VBox, Link) {
+             MessageToast, ObjectNumber, Spreadsheet, exportLibrary, ScrollContainer, HBox, VBox, Link,
+             HTML, ObjectStatus, encodeXML) {
   "use strict";
 
   var ENTITY_SET = "ArCurrentStatsAnalytics";
@@ -76,6 +78,11 @@ sap.ui.define([
   // which business question each card answers (badge next to the card title)
   var BADGES = { arcs_doctype: "TYPE", arcs_trend: "WHEN", arcs_plant: "WHERE", arcs_customer: "WHO", arcs_aging: "WHEN",
     arcs_office: "WHERE", arcs_paymethod: "HOW", arcs_collector: "WHO" };
+
+  // aging bars: blue (not due) -> teal -> amber -> red (oldest), bucket code 00..04
+  var AGING_COLORS = ["#0A6ED1", "#0F7B8A", "#E9730C", "#D04343", "#BB0000"];
+
+  function num(v) { return Math.round(Number(v) || 0).toLocaleString("en-US"); }
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -154,21 +161,96 @@ sap.ui.define([
     // ------------------------------------------------------------------ tiles above the cards
     _onSearch: function (sChannel, sEvent, aFilters) { this._refreshTiles(Array.isArray(aFilters) ? aFilters.slice() : []); },
 
+    // aggregated read (own request, "with sum" as the cards use; the service rejects the short form aggregate(OpenAmount))
+    _readAgg: function (aFilters, oGroup) {
+      var oModel = this.getView().getModel("mainModel");
+      return oModel.bindList("/" + ENTITY_SET, null, [], aFilters, {
+        $$groupId: "$direct",
+        $$aggregation: {
+          aggregate: { OpenAmountSum: { name: "OpenAmount", with: "sum" }, ItemCountSum: { name: "ItemCount", with: "sum" } },
+          group: oGroup
+        }
+      }).requestContexts(0, MAX_ROWS).then(function (aCtx) { return aCtx.map(function (c) { return c.getObject(); }); });
+    },
+
+    // "Aging Analysis": one coloured bar per bucket, amount and share of the total
+    _agingPanel: function (rows) {
+      var that = this;
+      var list = rows.map(function (r) {
+        return { key: r.AgingBucket, text: r.AgingBucketText || r.AgingBucket, amt: Number(r.OpenAmountSum) || 0 };
+      }).sort(function (x, y) { return x.key < y.key ? -1 : 1; });
+      var iTotal = list.reduce(function (n, r) { return n + r.amt; }, 0);
+      var iMax = Math.max.apply(null, list.map(function (r) { return r.amt; }).concat([1]));
+      var sHtml = '<div class="arcsAge">' + list.map(function (r) {
+        var w = Math.max(0, Math.round(r.amt / iMax * 100));
+        var sPct = iTotal > 0 ? Math.round(r.amt / iTotal * 100) + "%" : "";
+        var sColor = AGING_COLORS[Math.min(parseInt(r.key, 10) || 0, AGING_COLORS.length - 1)];
+        return '<div class="arcsAgeRow" data-key="' + encodeXML(String(r.key)) + '" data-text="' + encodeXML(r.text) + '" title="Show line items">' +
+          '<span class="arcsAgeLabel">' + encodeXML(r.text) + '</span>' +
+          '<span class="arcsAgeTrack"><span class="arcsAgeFill" style="width:' + w + '%;background:' + sColor + '"></span></span>' +
+          '<span class="arcsAgeValue"><b>' + num(r.amt) + '</b> <i>' + sPct + '</i></span></div>';
+      }).join("") + "</div>";
+      var oHtml = new HTML({ content: sHtml, afterRendering: function () {
+        var oDom = oHtml.getDomRef();
+        if (!oDom) { return; }
+        Array.prototype.forEach.call(oDom.querySelectorAll(".arcsAgeRow"), function (el) {
+          el.addEventListener("click", function () {
+            that._openDialog("arcs_aging", { AgingBucket: el.getAttribute("data-key") }, null, [el.getAttribute("data-text")]);
+          });
+        });
+      } });
+      return new VBox({ items: [
+        new HBox({ alignItems: "Baseline", items: [new Text({ text: "Aging Analysis" }).addStyleClass("arcsPanelTitle"),
+          new Text({ text: "days past net due date · " + CURRENCY }).addStyleClass("arcsPanelHint")] }), oHtml
+      ] }).addStyleClass("arcsPanel");
+    },
+
+    // "Top Customers by Open Receivables": biggest payers, share overdue and a status
+    _customerPanel: function (rows) {
+      var that = this;
+      var map = {};
+      rows.forEach(function (r) {
+        var c = map[r.Payer] || (map[r.Payer] = { Payer: r.Payer, name: r.PayerName || r.Payer, open: 0, overdue: 0 });
+        c.open += Number(r.OpenAmountSum) || 0;
+        if (r.DueStatus === "1") { c.overdue += Number(r.OpenAmountSum) || 0; }
+      });
+      var aTop = Object.keys(map).map(function (k) { return map[k]; })
+        .sort(function (x, y) { return y.open - x.open; }).slice(0, 5);
+      var oTable = new Table({ columns: [
+        new Column({ header: new Text({ text: "Customer" }) }),
+        new Column({ header: new Text({ text: "Open Amt (" + CURRENCY + ")" }), hAlign: "End" }),
+        new Column({ header: new Text({ text: "Overdue %" }), hAlign: "End" }),
+        new Column({ header: new Text({ text: "Status" }), hAlign: "Center" })
+      ] });
+      aTop.forEach(function (c) {
+        var p = c.open > 0 ? Math.min(100, Math.max(0, Math.round(c.overdue / c.open * 100))) : 0;
+        var st = p >= 40 ? ["Critical", "Error"] : p >= 15 ? ["Watch", "Warning"] : ["Good", "Success"];
+        oTable.addItem(new ColumnListItem({ type: "Active", press: function () {
+          that._openDialog("arcs_customer", { Payer: c.Payer }, null, [c.name]);
+        }, cells: [
+          new VBox({ items: [new Text({ text: c.name }), new Text({ text: c.Payer }).addStyleClass("arcsMuted")] }),
+          new Text({ text: num(c.open) }).addStyleClass("arcsStrong"),
+          new Text({ text: p + " %" }),
+          new ObjectStatus({ text: st[0], state: st[1], inverted: true })
+        ] }));
+      });
+      return new VBox({ items: [new Text({ text: "Top Customers by Open Receivables" }).addStyleClass("arcsPanelTitle"), oTable] })
+        .addStyleClass("arcsPanel");
+    },
+
     _refreshTiles: function (aFilters) {
       var that = this;
       var oPage = this.getView().byId("ovpCardPage");
-      var oModel = this.getView().getModel("mainModel");
-      if (!oPage || !oModel) { return; }
-      var oList = oModel.bindList("/" + ENTITY_SET, null, [], aFilters, {
-        $$groupId: "$direct",            // own request: if it fails, the cards still load
-        $$aggregation: {
-          // "with sum" as the cards use; the service rejects the short form aggregate(OpenAmount)
-          aggregate: { OpenAmountSum: { name: "OpenAmount", with: "sum" }, ItemCountSum: { name: "ItemCount", with: "sum" } },
-          group: { DeliveryPlant: {}, Payer: {}, DueStatus: {} }
-        }
-      });
-      oList.requestContexts(0, MAX_ROWS).then(function (aCtx) {
-        var rows = aCtx.map(function (c) { return c.getObject(); });
+      if (!oPage || !this.getView().getModel("mainModel")) { return; }
+      var iRun = this._run = (this._run || 0) + 1;              // a slower, older answer must not be added after a newer one
+      // own $direct requests: if one fails, the cards still load; the panels simply stay empty
+      Promise.all([
+        this._readAgg(aFilters, { DeliveryPlant: {}, Payer: {}, DueStatus: {} }),
+        this._readAgg(aFilters, { AgingBucket: {}, AgingBucketText: {} }).catch(function () { return null; }),
+        this._readAgg(aFilters, { Payer: {}, PayerName: {}, DueStatus: {} }).catch(function () { return null; })
+      ]).then(function (aResult) {
+        if (iRun !== that._run) { return; }
+        var rows = aResult[0];
         var sum = function (list, p) { return list.reduce(function (n, r) { return n + (Number(r[p]) || 0); }, 0); };
         var distinct = function (p) { return rows.map(function (r) { return r[p]; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).length; };
         var num = function (v) { return Math.round(v).toLocaleString("en-US"); };
@@ -187,7 +269,7 @@ sap.ui.define([
           return tile(sTitle, num(n), share, sFoot, sState, function () { that._openDialog("arcs_total", { DueStatus: sStatus }, null, [sTitle]); });
         };
         if (that._tiles) { that._tiles.destroy(); }
-        that._tiles = new HBox({ wrap: "Wrap", items: [
+        var oTiles = new HBox({ wrap: "Wrap", items: [
           tile("Open Items", num(iItems), num(sum(rows, "OpenAmountSum")) + " " + CURRENCY, "open items in the selection", "Neutral",
             function () { that._openDialog("arcs_total"); }),
           due("1", "Overdue", "net due date before today", "Bad"),
@@ -195,6 +277,12 @@ sap.ui.define([
           tile("Delivery Plants", num(distinct("DeliveryPlant")), "", "plants with open items", "Neutral"),
           tile("Customers", num(distinct("Payer")), "", "payers with open items", "Neutral")
         ] }).addStyleClass("arcsTiles");
+        var aPanels = [];
+        if (aResult[1] && aResult[1].length) { aPanels.push(that._agingPanel(aResult[1])); }
+        if (aResult[2] && aResult[2].length) { aPanels.push(that._customerPanel(aResult[2])); }
+        var aItems = [oTiles];
+        if (aPanels.length) { aItems.push(new HBox({ renderType: "Bare", items: aPanels }).addStyleClass("arcsPanelRow")); }
+        that._tiles = new VBox({ items: aItems });
         oPage.insertItem(that._tiles, 0);
       }).catch(function (e) { MessageToast.show("Could not read the summary figures: " + (e && e.message)); });
     },
