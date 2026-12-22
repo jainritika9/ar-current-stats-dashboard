@@ -146,7 +146,7 @@
           "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#trend",
           "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#trend",
           "defaultSpan": {
-            "cols": 2,
+            "cols": 1,
             "rows": 40
           }
         }
@@ -176,7 +176,7 @@
           "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#customer",
           "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#customer",
           "defaultSpan": {
-            "cols": 2,
+            "cols": 1,
             "rows": 40
           }
         }

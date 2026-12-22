@@ -73,10 +73,6 @@ sap.ui.define([
   var CURRENCY             = "JPY";      // company code currency shown with amounts
   var DEFAULT_SCOPE        = "X";        // IsStandardScope = X (classic report with online-settlement flag blank)
 
-  // which business question each card answers (badge next to the card title)
-  var BADGES = { arcs_doctype: "TYPE", arcs_trend: "WHEN", arcs_plant: "WHERE", arcs_customer: "WHO", arcs_aging: "WHEN",
-    arcs_office: "WHERE", arcs_paymethod: "HOW", arcs_collector: "WHO" };
-
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 
@@ -232,7 +228,6 @@ sap.ui.define([
       var that = this;
       Element.registry.filter(function (e) { return e.isA("sap.viz.ui5.controls.VizFrame"); })
         .forEach(function (oViz) {
-          that._addBadge(oViz);                                  // the card header re-renders: check every cycle
           if (oViz.data("arcsDone")) {
             var oText = oViz.data("arcsTotal");
             if (oText) { oText.setText(that._cardTotal(oViz, that._cardIdOf(oViz))); }
@@ -283,18 +278,6 @@ sap.ui.define([
             setTimeout(function () { oViz.vizSelection([], { clearSelection: true }); }, 0);
           });
         });
-    },
-
-    // small WHO / WHERE / WHEN / HOW badge after the card title: the question the card answers
-    _addBadge: function (oViz) {
-      var sCard = this._cardIdOf(oViz), sBadge = BADGES[sCard];
-      // header title of the card component: id "...---card01_arcs_doctypeOriginal--ovpHeaderTitle"
-      var oTitle = sBadge && document.querySelector("[id$='_" + sCard + "Original--ovpHeaderTitle']");
-      if (!oTitle || oTitle.querySelector(".arcsDimBadge")) { return; }
-      var oSpan = document.createElement("span");
-      oSpan.className = "arcsDimBadge";
-      oSpan.textContent = sBadge;
-      oTitle.appendChild(oSpan);
     },
 
     // Full amounts instead of 7M / 67K. OVP sets its short format again whenever it redraws (new data, resize, ...),

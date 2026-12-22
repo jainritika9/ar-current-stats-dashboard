@@ -9,9 +9,6 @@
 .arcsTileNeutral .sapMLnk { color: var(--sapNeutralTextColor, #5b738b); }
 .arcsTileBad .sapMLnk { color: var(--sapNegativeTextColor, #aa0808); }
 .arcsTileGood .sapMLnk { color: var(--sapPositiveTextColor, #256f3a); }
-/* question badge after a card title (WHO / WHERE / WHEN / HOW / TYPE) */
-.arcsDimBadge { display: inline-block; margin-left: 0.5rem; padding: 0 0.4375rem; border-radius: 0.5rem;
-  background: #f0f7ff; color: #0a6ed1; font-size: 0.625rem; font-weight: bold; line-height: 1rem; vertical-align: middle; }
 /* show that bars, slices and points can be clicked */
 .sapOvpCardContentContainer .v-datapoint,
 .ovpCardContentContainer .v-datapoint,
