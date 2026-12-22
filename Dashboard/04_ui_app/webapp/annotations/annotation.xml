@@ -211,8 +211,8 @@
     <Annotation Term="UI.PresentationVariant" Qualifier="customer">
       <Record Type="UI.PresentationVariantType">
         <PropertyValue Property="SortOrder"><Collection><Record Type="Common.SortOrderType">
-          <PropertyValue Property="Property" PropertyPath="OpenAmount"/>
-          <PropertyValue Property="Descending" Bool="true"/>
+          <PropertyValue Property="Property" PropertyPath="Payer"/>
+          <PropertyValue Property="Descending" Bool="false"/>
         </Record></Collection></PropertyValue>
         <PropertyValue Property="Visualizations"><Collection><AnnotationPath>@UI.Chart#customer</AnnotationPath></Collection></PropertyValue>
       </Record>
