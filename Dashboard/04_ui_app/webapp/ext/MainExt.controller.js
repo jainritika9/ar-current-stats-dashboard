@@ -160,7 +160,7 @@ sap.ui.define([
         $$aggregation: {
           // "with sum" as the cards use; the service rejects the short form aggregate(OpenAmount)
           aggregate: { OpenAmountSum: { name: "OpenAmount", with: "sum" }, ItemCountSum: { name: "ItemCount", with: "sum" } },
-          group: { DeliveryPlant: {}, Payer: {}, DueStatus: {} }
+          group: { DeliveryPlant: {}, DeliveryPlantName: {}, Payer: {}, PayerName: {}, DueStatus: {} }
         }
       });
       oList.requestContexts(0, MAX_ROWS).then(function (aCtx) {
@@ -188,11 +188,49 @@ sap.ui.define([
             function () { that._openDialog("arcs_total"); }),
           due("1", "Overdue", "net due date before today", "Bad"),
           due("0", "Not Yet Due", "net due date today or later", "Good"),
-          tile("Delivery Plants", num(distinct("DeliveryPlant")), "", "plants with open items", "Neutral"),
-          tile("Customers", num(distinct("Payer")), "", "payers with open items", "Neutral")
+          tile("Delivery Plants", num(distinct("DeliveryPlant")), "", "plants with open items", "Neutral",
+            function () { that._openGroupList("Delivery Plants", "arcs_plant", "DeliveryPlant", "DeliveryPlantName", rows); }),
+          tile("Customers", num(distinct("Payer")), "", "payers with open items", "Neutral",
+            function () { that._openGroupList("Customers", "arcs_customer", "Payer", "PayerName", rows); })
         ] }).addStyleClass("arcsTiles");
         oPage.insertItem(that._tiles, 0);
       }).catch(function (e) { MessageToast.show("Could not read the summary figures: " + (e && e.message)); });
+    },
+
+    // list behind the Delivery Plants / Customers tile: one line per plant or payer, a click opens its line items
+    _openGroupList: function (sTitle, sCard, sKey, sName, rows) {
+      var that = this;
+      var map = {};
+      rows.forEach(function (r) {
+        if (!r[sKey]) { return; }
+        var g = map[r[sKey]] || (map[r[sKey]] = { key: r[sKey], name: r[sName] || "", items: 0, open: 0, overdue: 0 });
+        g.items += Number(r.ItemCountSum) || 0;
+        g.open += Number(r.OpenAmountSum) || 0;
+        if (r.DueStatus === "1") { g.overdue += Number(r.OpenAmountSum) || 0; }
+      });
+      var aList = Object.keys(map).map(function (k) { return map[k]; }).sort(function (x, y) { return y.open - x.open; });
+      var fmt = function (v) { return Math.round(v).toLocaleString("en-US"); };
+      var oTable = new Table({ sticky: ["ColumnHeaders"], width: "100%", columns: [
+        new Column({ header: new Text({ text: sKey === "Payer" ? "Customer" : "Plant" }) }),
+        new Column({ header: new Text({ text: "Name" }) }),
+        new Column({ hAlign: "End", header: new Text({ text: "Items" }) }),
+        new Column({ hAlign: "End", header: new Text({ text: "Open Amount (" + CURRENCY + ")" }) }),
+        new Column({ hAlign: "End", header: new Text({ text: "Overdue Amount (" + CURRENCY + ")" }) })
+      ] });
+      aList.forEach(function (g) {
+        var oRow = {}; oRow[sKey] = g.key;
+        oTable.addItem(new ColumnListItem({ type: "Active", press: function () {
+          that._openDialog(sCard, oRow, null, [g.name || g.key]);
+        }, cells: [new Text({ text: g.key }), new Text({ text: g.name }), new Text({ text: fmt(g.items) }),
+                   new Text({ text: fmt(g.open) }), new Text({ text: fmt(g.overdue) })] }));
+      });
+      var oDlg = new Dialog({
+        title: sTitle + " (" + aList.length + ") - click a line for its items",
+        contentWidth: "60rem", contentHeight: "60%", resizable: true, draggable: true, content: [oTable],
+        endButton: new Button({ text: "Close", press: function () { oDlg.close(); } }),
+        afterClose: function () { oDlg.destroy(); }
+      });
+      oDlg.open();
     },
 
     // total of what the card shows, next to its buttons (nothing on the comparison cards)
