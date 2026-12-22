@@ -166,6 +166,36 @@
           }
         }
       },
+      "card04_arcs_customer": {
+        "model": "mainModel",
+        "template": "sap.ovp.cards.v4.charts.analytical",
+        "settings": {
+          "title": "{{cCustomer}}",
+          "subTitle": "{{cCustomerSub}}",
+          "entitySet": "ArCurrentStatsAnalytics",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#customer",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#customer",
+          "defaultSpan": {
+            "cols": 2,
+            "rows": 40
+          }
+        }
+      },
+      "card05_arcs_aging": {
+        "model": "mainModel",
+        "template": "sap.ovp.cards.v4.charts.analytical",
+        "settings": {
+          "title": "{{cAging}}",
+          "subTitle": "{{cAgingSub}}",
+          "entitySet": "ArCurrentStatsAnalytics",
+          "chartAnnotationPath": "com.sap.vocabularies.UI.v1.Chart#aging",
+          "presentationAnnotationPath": "com.sap.vocabularies.UI.v1.PresentationVariant#aging",
+          "defaultSpan": {
+            "cols": 1,
+            "rows": 40
+          }
+        }
+      },
       "card06_arcs_office": {
         "model": "mainModel",
         "template": "sap.ovp.cards.v4.charts.analytical",
