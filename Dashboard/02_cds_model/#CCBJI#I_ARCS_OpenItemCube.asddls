@@ -151,6 +151,10 @@ define view entity /CCBJI/I_ARCS_OpenItemCube
       @Aggregation.default: #SUM
       case when Item.DebitCreditCode = 'H' then Item.OpenAmountNumeric
            else cast( 0 as abap.dec( 23, 2 ) ) end     as CreditAmount,
+      @EndUserText.label: 'Open Invoices / Debit Items'
+      @Aggregation.default: #SUM
+      cast( case when Item.DebitCreditCode = 'S' then 1 else 0 end as abap.int4 )
+                                                       as DebitItemCount,
       @EndUserText.label: 'Overdue 1-30 Days'
       @Aggregation.default: #SUM
       case when Item.AgingBucket = '01' then Item.OpenAmountNumeric

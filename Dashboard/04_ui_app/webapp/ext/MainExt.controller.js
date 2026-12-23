@@ -85,6 +85,17 @@ sap.ui.define([
     }).filter(Boolean);
   }
 
+  // the settled (cleared) invoices only know these filter fields
+  var SETTLED_PATHS = ["CompanyCode", "PostingDate", "Payer", "DocumentType"];
+  function leafFilters(aFilters, aPaths, aOut) {
+    aOut = aOut || [];
+    (aFilters || []).forEach(function (f) {
+      if (!f) { return; }
+      if (f.aFilters) { leafFilters(f.aFilters, aPaths, aOut); } else if (aPaths.indexOf(f.sPath) >= 0) { aOut.push(f); }
+    });
+    return aOut;
+  }
+
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 
@@ -162,6 +173,46 @@ sap.ui.define([
     // ------------------------------------------------------------------ tiles above the cards
     _onSearch: function (sChannel, sEvent, aFilters) { this._refreshTiles(Array.isArray(aFilters) ? aFilters.slice() : []); },
 
+    // Settled KPI: cleared invoices vs still open invoices (same company code, posting date, customer, document type).
+    // Own requests: if the settled view is not active yet the tile is simply left out.
+    _readSettled: function (aFilters) {
+      var oModel = this.getView().getModel("mainModel");
+      var aSame = leafFilters(aFilters, SETTLED_PATHS);
+      var read = function (sSet, oAgg) {
+        return oModel.bindList("/" + sSet, null, [], aSame, { $$groupId: "$direct", $$aggregation: { aggregate: oAgg } })
+          .requestContexts(0, 2).then(function (aCtx) { return aCtx.length ? aCtx[0].getObject() : {}; });
+      };
+      return Promise.all([
+        read("ArSettledItems", { SettledItemsSum: { name: "SettledItemCount", with: "sum" }, SettledAmountSum: { name: "SettledAmount", with: "sum" } }),
+        read(ENTITY_SET, { OpenItemsSum: { name: "DebitItemCount", with: "sum" }, OpenAmountSum: { name: "DebitAmount", with: "sum" } })
+      ]).then(function (a) {
+        return { settledItems: Number(a[0].SettledItemsSum) || 0, settledAmount: Number(a[0].SettledAmountSum) || 0,
+                 openItems: Number(a[1].OpenItemsSum) || 0, openAmount: Number(a[1].OpenAmountSum) || 0 };
+      }).catch(function (e) { console.warn("Settled KPI not available:", e && e.message); return null; });
+    },
+
+    // what the Settled tile is made of: settled vs still open invoices
+    _openSettledSummary: function (o) {
+      var fmt = function (v) { return Math.round(v).toLocaleString("en-US"); };
+      var iAll = o.settledItems + o.openItems, nAll = o.settledAmount + o.openAmount;
+      var pct = function (a, b) { return (b ? Math.round(a / b * 1000) / 10 : 0) + " %"; };
+      var oTable = new Table({ width: "100%", columns: [
+        new Column({ header: new Text({ text: "Invoices / debit items" }) }),
+        new Column({ hAlign: "End", header: new Text({ text: "Items" }) }),
+        new Column({ hAlign: "End", header: new Text({ text: "Share" }) }),
+        new Column({ hAlign: "End", header: new Text({ text: "Amount (" + CURRENCY + ")" }) }),
+        new Column({ hAlign: "End", header: new Text({ text: "Share" }) })
+      ] });
+      [["Settled (cleared)", o.settledItems, o.settledAmount], ["Still open", o.openItems, o.openAmount], ["Total billed", iAll, nAll]]
+        .forEach(function (r) {
+          oTable.addItem(new ColumnListItem({ cells: [new Text({ text: r[0] }), new Text({ text: fmt(r[1]) }), new Text({ text: pct(r[1], iAll) }),
+            new Text({ text: fmt(r[2]) }), new Text({ text: pct(r[2], nAll) })] }));
+        });
+      var oDlg = new Dialog({ title: "Settled vs still open", contentWidth: "40rem", content: [oTable],
+        endButton: new Button({ text: "Close", press: function () { oDlg.close(); } }), afterClose: function () { oDlg.destroy(); } });
+      oDlg.open();
+    },
+
     // Online settlement: payers registered as online-settlement stores. The standard scope leaves them out, so own request.
     _readSettlement: function (aFilters) {
       var oModel = this.getView().getModel("mainModel");
@@ -191,8 +242,8 @@ sap.ui.define([
           group: { DeliveryPlant: {}, DeliveryPlantName: {}, Payer: {}, PayerName: {}, DueStatus: {} }
         }
       });
-      Promise.all([oList.requestContexts(0, MAX_ROWS), this._readSettlement(aFilters)]).then(function (aRes) {
-        var aCtx = aRes[0], oSettle = aRes[1];
+      Promise.all([oList.requestContexts(0, MAX_ROWS), this._readSettlement(aFilters), this._readSettled(aFilters)]).then(function (aRes) {
+        var aCtx = aRes[0], oSettle = aRes[1], oDone = aRes[2];
         var rows = aCtx.map(function (c) { return c.getObject(); });
         var sum = function (list, p) { return list.reduce(function (n, r) { return n + (Number(r[p]) || 0); }, 0); };
         var distinct = function (p) { return rows.map(function (r) { return r[p]; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).length; };
@@ -221,7 +272,14 @@ sap.ui.define([
             function () { that._openGroupList("Delivery Plants", "arcs_plant", "DeliveryPlant", "DeliveryPlantName", rows); }),
           tile("Customers", num(distinct("Payer")), "", "payers with open items", "Neutral",
             function () { that._openGroupList("Customers", "arcs_customer", "Payer", "PayerName", rows); })
-        ].concat(oSettle ? [
+        ].concat(oDone ? [
+          (function () {
+            var iAll = oDone.settledItems + oDone.openItems;
+            var sShare = (iAll ? Math.round(oDone.settledItems / iAll * 1000) / 10 : 0) + " % · " + num(oDone.settledAmount) + " " + CURRENCY;
+            return tile("Settled", num(oDone.settledItems), sShare, "of billed invoices (settled + open)", "Good",
+              function () { that._openSettledSummary(oDone); });
+          }())
+        ] : []).concat(oSettle ? [
           tile("Online Settlement", num(oSettle.items), num(oSettle.amount) + " " + CURRENCY, "online-settlement stores (separate)", "Neutral",
             function () { that._openDialog("arcs_total", null, null, ["Online settlement"], { settlement: true }); })
         ] : []) }).addStyleClass("arcsTiles");

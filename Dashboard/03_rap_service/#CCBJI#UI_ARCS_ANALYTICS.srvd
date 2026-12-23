@@ -1,6 +1,8 @@
 @EndUserText.label: 'AR current status - analytics (dashboard)'
 define service /CCBJI/UI_ARCS_ANALYTICS {
   expose /CCBJI/I_ARCS_OpenItemCube as ArCurrentStatsAnalytics;
+  // settled (cleared) invoices: numerator of the Settled KPI tile
+  expose /CCBJI/I_ARCS_SettledItemCube as ArSettledItems;
   // search helps of the filter bar
   expose I_CompanyCodeStdVH         as CompanyCodeVH;
   expose I_Customer_VH              as CustomerVH;
