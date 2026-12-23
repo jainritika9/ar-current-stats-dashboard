@@ -73,6 +73,18 @@ sap.ui.define([
   var CURRENCY             = "JPY";      // company code currency shown with amounts
   var DEFAULT_SCOPE        = "X";        // IsStandardScope = X (classic report with online-settlement flag blank)
 
+  // copy of a filter array without IsStandardScope / IsOnlineSettlement (the settlement figures set their own scope)
+  function withoutScope(aFilters) {
+    return (aFilters || []).map(function (f) {
+      if (!f) { return null; }
+      if (f.aFilters && f.bAnd) {
+        var inner = withoutScope(f.aFilters);
+        return inner.length ? new Filter({ filters: inner, and: true }) : null;
+      }
+      return f.sPath === "IsStandardScope" || f.sPath === "IsOnlineSettlement" ? null : f;
+    }).filter(Boolean);
+  }
+
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 
@@ -150,6 +162,22 @@ sap.ui.define([
     // ------------------------------------------------------------------ tiles above the cards
     _onSearch: function (sChannel, sEvent, aFilters) { this._refreshTiles(Array.isArray(aFilters) ? aFilters.slice() : []); },
 
+    // Online settlement: payers registered as online-settlement stores. The standard scope leaves them out, so own request.
+    _readSettlement: function (aFilters) {
+      var oModel = this.getView().getModel("mainModel");
+      var aSettle = withoutScope(aFilters).concat([new Filter("IsOnlineSettlement", FilterOperator.EQ, "X")]);
+      return oModel.bindList("/" + ENTITY_SET, null, [], aSettle, {
+        $$groupId: "$direct",
+        $$aggregation: {
+          aggregate: { OpenAmountSum: { name: "OpenAmount", with: "sum" }, ItemCountSum: { name: "ItemCount", with: "sum" } },
+          group: { IsOnlineSettlement: {} }
+        }
+      }).requestContexts(0, 10).then(function (aCtx) {
+        var r = aCtx.length ? aCtx[0].getObject() : {};
+        return { items: Number(r.ItemCountSum) || 0, amount: Number(r.OpenAmountSum) || 0 };
+      }).catch(function () { return null; });   // never blocks the other tiles
+    },
+
     _refreshTiles: function (aFilters) {
       var that = this;
       var oPage = this.getView().byId("ovpCardPage");
@@ -163,7 +191,8 @@ sap.ui.define([
           group: { DeliveryPlant: {}, DeliveryPlantName: {}, Payer: {}, PayerName: {}, DueStatus: {} }
         }
       });
-      oList.requestContexts(0, MAX_ROWS).then(function (aCtx) {
+      Promise.all([oList.requestContexts(0, MAX_ROWS), this._readSettlement(aFilters)]).then(function (aRes) {
+        var aCtx = aRes[0], oSettle = aRes[1];
         var rows = aCtx.map(function (c) { return c.getObject(); });
         var sum = function (list, p) { return list.reduce(function (n, r) { return n + (Number(r[p]) || 0); }, 0); };
         var distinct = function (p) { return rows.map(function (r) { return r[p]; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).length; };
@@ -192,7 +221,10 @@ sap.ui.define([
             function () { that._openGroupList("Delivery Plants", "arcs_plant", "DeliveryPlant", "DeliveryPlantName", rows); }),
           tile("Customers", num(distinct("Payer")), "", "payers with open items", "Neutral",
             function () { that._openGroupList("Customers", "arcs_customer", "Payer", "PayerName", rows); })
-        ] }).addStyleClass("arcsTiles");
+        ].concat(oSettle ? [
+          tile("Online Settlement", num(oSettle.items), num(oSettle.amount) + " " + CURRENCY, "online-settlement stores (separate)", "Neutral",
+            function () { that._openDialog("arcs_total", null, null, ["Online settlement"], { settlement: true }); })
+        ] : []) }).addStyleClass("arcsTiles");
         oPage.insertItem(that._tiles, 0);
       }).catch(function (e) { MessageToast.show("Could not read the summary figures: " + (e && e.message)); });
     },
@@ -379,10 +411,14 @@ sap.ui.define([
     },
 
     // ------------------------------------------------------------------ list dialog
-    _openDialog: function (sCard, oRow, sMeasure, aText) {
+    _openDialog: function (sCard, oRow, sMeasure, aText, oOpts) {
       var that = this;
       var aFilters = this._currentFilters().slice();
-      this._addStandardScope(null, null, aFilters);             // same scope as the cards
+      if (oOpts && oOpts.settlement) {                          // settlement tile: online-settlement stores instead of the standard scope
+        aFilters = withoutScope(aFilters).concat([new Filter("IsOnlineSettlement", FilterOperator.EQ, "X")]);
+      } else {
+        this._addStandardScope(null, null, aFilters);           // same scope as the cards
+      }
       var aTitle = (aText || []).slice();
       if (oRow) {
         POINT_KEYS[sCard].forEach(function (sProp) {
